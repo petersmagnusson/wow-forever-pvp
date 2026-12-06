@@ -108,7 +108,7 @@ textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1p
   <ul>
     <li>Totals are lifetime figures. A level 29's record includes games played at lower levels.</li>
     <li>The lists cover the characters that have been read, not every player in the game.</li>
-    <li>Team roles are assigned by class, not by talent spec.</li>
+    <li>Team roles follow a player's talent tree where it has been read, and their class otherwise.</li>
     <li>This is a fan project and is not affiliated with Blizzard Entertainment.</li>
   </ul>
 </section></div>
@@ -117,13 +117,26 @@ textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1p
 const $=id=>document.getElementById(id), fmt=n=>n==null?"–":Number(n).toLocaleString();
 const BR=[["All",1,60],["10-19",10,19],["20-29",20,29],["30-39",30,39],["40-49",40,49],["50-59",50,59],["60",60,60]];
 const BGN={wsg:"Warsong Gulch",ab:"Arathi Basin",av:"Alterac Valley",di:"Darkspear Islands"};
+const BGMIN={wsg:10,ab:20,di:30,av:51};
 const OBJ={wsg:["flags captured","flags returned"],ab:["bases assaulted","bases defended"],av:["towers captured","towers defended"],di:["flags captured","bases assaulted"]};
 const RANKS={Alliance:["Private","Corporal","Sergeant","Master Sergeant","Sergeant Major","Knight","Knight-Lieutenant","Knight-Captain","Knight-Champion","Lieutenant Commander","Commander","Marshal","Field Marshal","Grand Marshal"],
   Horde:["Scout","Grunt","Sergeant","Senior Sergeant","First Sergeant","Stone Guard","Blood Guard","Legionnaire","Centurion","Champion","Lieutenant General","General","Warlord","High Warlord"]};
-const ROLES=[{key:"fc",name:"Flag carrier",short:"FC",slots:1,classes:["Druid","Shaman"],weights:{win:40,obj1:30,survive:30}},
-  {key:"heal",name:"Healers",short:"Heal",slots:3,classes:["Priest","Paladin","Shaman","Druid"],weights:{win:50,survive:30,hkpg:20}},
-  {key:"dps",name:"Offense / midfield",short:"DPS",slots:4,classes:["Hunter","Rogue","Warrior"],weights:{win:30,kbpg:30,kd:20,hkpg:20}},
-  {key:"ctrl",name:"Control / peel",short:"Ctrl",slots:2,classes:["Mage","Warlock"],weights:{win:35,hkpg:25,kd:20,kbpg:20}}];
+const ALLC=["Druid","Hunter","Mage","Paladin","Priest","Rogue","Shaman","Warlock","Warrior"];
+const ROLES_AB=[{key:"heal",name:"Healers",short:"Heal",slots:4,classes:["Priest","Paladin","Shaman","Druid"],kinds:["heal"],weights:{win:45,survive:30,hkpg:15,obj2:10}},
+  {key:"def",name:"Base defenders",short:"Def",slots:3,classes:null,weights:{obj2:45,win:35,survive:20}},
+  {key:"dps",name:"Assault / roamers",short:"Assault",slots:8,classes:["Hunter","Rogue","Warrior","Mage","Warlock"],kinds:["dps","ctrl"],weights:{obj1:30,kbpg:25,win:25,kd:20}}];
+// What each talent tree means in a battleground, matched on a word in the tree's name. Unlisted or unread: go by class.
+const SPEC_KINDS={Druid:[["feral",["fc","dps"]],["restoration",["heal","fc"]],["balance",["ctrl"]]],Priest:[["discipline",["heal"]],["holy",["heal"]],["shadow",["dps"]]],
+  Paladin:[["holy",["heal"]],["retribution",["dps"]],["protection",["fc"]]],Shaman:[["restoration",["heal","fc"]],["enhancement",["dps","fc"]],["elemental",["dps"]]],
+  Warrior:[["arms",["dps"]],["fury",["dps"]],["protection",["fc"]]],Rogue:[["",["dps"]]],Hunter:[["",["dps"]]],Mage:[["",["ctrl"]]],Warlock:[["",["ctrl"]]]};
+function specKinds(cls,tree){for(const[w,k]of SPEC_KINDS[cls]||[])if(tree.toLowerCase().includes(w))return k;return null}
+const rolesFor=bg=>bg==="ab"?ROLES_AB:ROLES;
+function inRole(p,role){if(!role.classes)return true;const k=p.r.tree?specKinds(p.r.cls,p.r.tree):null;return k?k.some(x=>role.kinds.includes(x)):role.classes.includes(p.r.cls)}
+function chatLines(head,parts){const lines=[];let cur=head;for(const p of parts){if((cur+" | "+p).length>255&&cur!==head){lines.push(cur);cur=head+" (cont.) | "+p}else cur+=" | "+p}lines.push(cur);return lines}
+const ROLES=[{key:"fc",name:"Flag carrier",short:"FC",slots:1,classes:["Druid","Shaman"],kinds:["fc"],weights:{win:40,obj1:30,survive:30}},
+  {key:"heal",name:"Healers",short:"Heal",slots:3,classes:["Priest","Paladin","Shaman","Druid"],kinds:["heal"],weights:{win:50,survive:30,hkpg:20}},
+  {key:"dps",name:"Offense / midfield",short:"DPS",slots:4,classes:["Hunter","Rogue","Warrior"],kinds:["dps"],weights:{win:30,kbpg:30,kd:20,hkpg:20}},
+  {key:"ctrl",name:"Control / peel",short:"Ctrl",slots:2,classes:["Mage","Warlock"],kinds:["ctrl"],weights:{win:35,hkpg:25,kd:20,kbpg:20}}];
 const WNAME={win:"win rate",survive:"fewest deaths per game",hkpg:"honorable kills per game",kbpg:"killing blows per game",kd:"kills per death"};
 const SHRINK=20;
 let D=[],M={},G={members:[],read:[]},view="rank",bracket=0,sortKey="hk",desc=true,gSort="hk",gDesc=true;
@@ -178,33 +191,33 @@ function percentiles(vals){const order=vals.map((_,i)=>i).sort((a,b)=>vals[a]-va
 function teamPool(lo,hi,faction,bg,minGames){const pool=[];
   for(const r of D){const b=r.bg[bg];if(r.level<lo||r.level>hi||r.faction!==faction||b.g<Math.max(1,minGames))continue;pool.push({r,b})}
   if(!pool.length)return{pool,avg:null};const tot={g:0,w:0,hk:0,kb:0,d:0,o1:0};for(const p of pool)for(const k in tot)tot[k]+=p.b[k];
-  const avg={};for(const k in tot)avg[k]=tot[k]/tot.g;const m=SHRINK;
-  for(const p of pool){const b=p.b,g=b.g;p.win=(b.w+m*avg.w)/(g+m);p.kbpg=(b.kb+m*avg.kb)/(g+m);p.hkpg=(b.hk+m*avg.hk)/(g+m);p.obj1=(b.o1+m*avg.o1)/(g+m);p.dpg=(b.d+m*avg.d)/(g+m);p.kd=(b.hk+m*avg.hk)/Math.max(1e-9,b.d+m*avg.d)}
-  const pct={};for(const[k,f,inv]of[["win","win"],["kbpg","kbpg"],["hkpg","hkpg"],["obj1","obj1"],["kd","kd"],["survive","dpg",1]])pct[k]=percentiles(pool.map(p=>inv?-p[f]:p[f]));
-  pool.forEach((p,i)=>{p.index={};for(const role of ROLES){let s=0;for(const k in role.weights)s+=role.weights[k]*pct[k][i];p.index[role.key]=Math.round(s/10)/10}});return{pool,avg}}
+  const avg={};for(const k in tot)avg[k]=tot[k]/tot.g;const m=SHRINK;avg.o2=pool.reduce((a,p)=>a+p.b.o2,0)/tot.g;
+  for(const p of pool){const b=p.b,g=b.g;p.win=(b.w+m*avg.w)/(g+m);p.kbpg=(b.kb+m*avg.kb)/(g+m);p.hkpg=(b.hk+m*avg.hk)/(g+m);p.obj1=(b.o1+m*avg.o1)/(g+m);p.obj2=(b.o2+m*avg.o2)/(g+m);p.dpg=(b.d+m*avg.d)/(g+m);p.kd=(b.hk+m*avg.hk)/Math.max(1e-9,b.d+m*avg.d)}
+  const pct={};for(const[k,f,inv]of[["win","win"],["kbpg","kbpg"],["hkpg","hkpg"],["obj1","obj1"],["obj2","obj2"],["kd","kd"],["survive","dpg",1]])pct[k]=percentiles(pool.map(p=>inv?-p[f]:p[f]));
+  pool.forEach((p,i)=>{p.index={};for(const role of rolesFor(bg)){let s=0;for(const k in role.weights)s+=role.weights[k]*pct[k][i];p.index[role.key]=Math.round(s/10)/10}});return{pool,avg}}
 function renderTeam(){const b=$("t-bracket").value;let[lo,hi]=b==="60"?[60,60]:b.split("-").map(Number);if($("t-levels").value==="top2")lo=Math.max(lo,hi-1);
   const faction=$("t-faction").value,rs=$("t-ruleset").value,bg=$("t-bg").value,min=+$("t-min").value,sn=M.with_login?+$("t-seen").value:0,cut=M.built-sn*3600,top=+$("t-top").value,alts=+$("t-alts").value;
-  const{pool,avg}=teamPool(lo,hi,faction,bg,min),shown=pool.filter(p=>(!rs||p.r.ruleset===rs)&&(!sn||p.r.ll>=cut)),lv=lo===hi?String(hi):lo+"-"+hi,obj=OBJ[bg][0];
-  $("t-note").textContent=pool.length?`${fmt(pool.length)} ${faction} characters at level ${lv} have ${min}+ ${BGN[bg]} games (all rulesets); ${fmt(shown.length)} pass the other filters. Their average: ${(100*avg.w).toFixed(1)}% wins, ${avg.kb.toFixed(1)} killing blows, ${avg.hk.toFixed(1)} honorable kills and ${avg.d.toFixed(1)} deaths per game. Roles are assigned by class, not talent spec. Totals are lifetime, so they include any games played in lower brackets.`:"No characters match. Try fewer minimum games.";
-  const lists=ROLES.map(role=>({role,cands:shown.filter(p=>role.classes.includes(p.r.cls)).sort((x,y)=>y.index[role.key]-x.index[role.key])}));
+  const{pool,avg}=teamPool(lo,hi,faction,bg,min),shown=pool.filter(p=>(!rs||p.r.ruleset===rs)&&(!sn||p.r.ll>=cut)),lv=lo===hi?String(hi):lo+"-"+hi,obj=OBJ[bg][0],obj2=OBJ[bg][1],RL=rolesFor(bg),cap=x=>x.replace(/^./,c=>c.toUpperCase());
+  $("t-note").textContent=pool.length?(bg!=="wsg"&&bg!=="ab"?`${BGN[bg]} has no team layout of its own yet, so the Warsong Gulch roles are shown with this battleground's numbers. `:"")+`${fmt(pool.length)} ${faction} characters at level ${lv} have ${min}+ ${BGN[bg]} games (all rulesets); ${fmt(shown.length)} pass the other filters. Their average: ${(100*avg.w).toFixed(1)}% wins, ${avg.kb.toFixed(1)} killing blows, ${avg.hk.toFixed(1)} honorable kills and ${avg.d.toFixed(1)} deaths per game. Roles follow each player's talent tree where it has been read (${fmt(pool.filter(p=>p.r.tree).length)} of them), and class otherwise. Totals are lifetime, so they include any games played in lower brackets.`:(hi<BGMIN[bg]?`${BGN[bg]} opens at level ${BGMIN[bg]}, so there is nobody to list in this bracket. Pick a higher bracket.`:"No characters match. Try fewer minimum games.");
+  const lists=RL.map(role=>({role,cands:shown.filter(p=>inRole(p,role)).sort((x,y)=>y.index[role.key]-x.index[role.key])}));
   $("t-roles").replaceChildren(...lists.map(({role,cands})=>{const box=document.createElement("div");box.className="role";const h=document.createElement("h3");h.textContent=role.name;
-    const sp=document.createElement("span");sp.textContent=`pick ${role.slots} · ${role.classes.join(", ")} · ${cands.length} candidates`;h.append(sp);const tb=document.createElement("table"),hr=tb.insertRow();
-    ["#","Player","Class","Lvl","Ruleset","Index","W–L","Win %","KBs/game","HKs/game","Deaths/game","K/D",obj.replace(/^./,c=>c.toUpperCase())+"/game","Checked"].forEach((x,i)=>{const th=document.createElement("th");th.textContent=x;if(i>4||i===3)th.className="n";hr.append(th)});
+    const sp=document.createElement("span");sp.textContent=`pick ${role.slots} · ${role.classes?role.classes.join(", "):"any class"} · ${cands.length} candidates`;h.append(sp);const tb=document.createElement("table"),hr=tb.insertRow();
+    ["#","Player","Class","Talents","Lvl","Ruleset","Index","W–L","Win %","KBs/game","HKs/game","Deaths/game","K/D",cap(obj)+"/game",cap(obj2)+"/game","Checked"].forEach((x,i)=>{const th=document.createElement("th");th.textContent=x;if(i>5||i===4)th.className="n";hr.append(th)});
     cands.slice(0,top).forEach((p,i)=>{const tr=tb.insertRow(),r=p.r,x=p.b;if(i<role.slots)tr.className="pick";td(tr,i+1,"dim");const nm=td(tr,"");nm.append(armory(r.name,r.slug));
       if(r.guild){const g=document.createElement("span");g.className="dim";g.textContent="  <"+r.guild+">";nm.append(g)}
-      td(tr,r.cls);td(tr,r.level,"n");td(tr,r.ruleset);td(tr,p.index[role.key].toFixed(1),"n idx");td(tr,x.w+"–"+(x.g-x.w),"n");td(tr,Math.round(100*x.w/x.g)+"%","n");
-      td(tr,(x.kb/x.g).toFixed(1),"n");td(tr,(x.hk/x.g).toFixed(1),"n");td(tr,(x.d/x.g).toFixed(1),"n");td(tr,x.d?(x.hk/x.d).toFixed(1):"–","n");td(tr,(x.o1/x.g).toFixed(2),"n");td(tr,ago(r.ts)+" before","n dim")});
-    if(!cands.length){const c=tb.insertRow().insertCell();c.colSpan=14;c.className="dim";c.textContent="No candidates of these classes."}box.append(h,tb);return box}));
-  const used=new Set(),parts=lists.map(({role,cands})=>{const names=[];for(const p of cands.slice(0,top)){if(names.length>=role.slots+alts)break;if(used.has(p.r.slug))continue;used.add(p.r.slug);names.push(p.r.name)}return`${role.short}: ${names.join(", ")||"-"}`});
-  const text=`${bg.toUpperCase()} ${faction} ${lv}${rs?" "+rs:""} | ${parts.join(" | ")}`;$("t-share").value=text;
-  $("t-share-len").textContent=`${text.length} characters`+(text.length>255?". Over the game's 255-character chat limit: lower the alternates, or send it in two messages.":". Fits in one in-game chat message (limit 255).");$("t-share-len").className="note"+(text.length>255?" over":"");
+      td(tr,r.cls);td(tr,r.spec||"not read","dim");td(tr,r.level,"n");td(tr,r.ruleset);td(tr,p.index[role.key].toFixed(1),"n idx");td(tr,x.w+"–"+(x.g-x.w),"n");td(tr,Math.round(100*x.w/x.g)+"%","n");
+      td(tr,(x.kb/x.g).toFixed(1),"n");td(tr,(x.hk/x.g).toFixed(1),"n");td(tr,(x.d/x.g).toFixed(1),"n");td(tr,x.d?(x.hk/x.d).toFixed(1):"–","n");td(tr,(x.o1/x.g).toFixed(2),"n");td(tr,(x.o2/x.g).toFixed(2),"n");td(tr,ago(r.ts)+" before","n dim")});
+    if(!cands.length){const c=tb.insertRow().insertCell();c.colSpan=16;c.className="dim";c.textContent="No candidates of these classes."}box.append(h,tb);return box}));
+  const used=new Set(),parts=lists.map(({role,cands})=>{const names=[];for(const p of cands){if(names.length>=role.slots+alts)break;if(used.has(p.r.slug))continue;used.add(p.r.slug);names.push(p.r.name)}return`${role.short}: ${names.join(", ")||"-"}`});
+  const lines=chatLines(`${bg.toUpperCase()} ${faction} ${lv}${rs?" "+rs:""}`,parts),long=lines.some(l=>l.length>255);$("t-share").value=lines.join("\n");$("t-share").rows=Math.max(3,lines.length*2);
+  $("t-share-len").textContent=lines.length===1?`${lines[0].length} characters. Fits in one in-game chat message (limit 255).`:`${lines.length} messages (${lines.map(l=>l.length).join(", ")} characters), one per line, each within the game's 255-character limit.`+(long?" One role alone is too long: lower the alternates.":"");$("t-share-len").className="note"+(long?" over":"");
   $("t-who-on").hidden=!rs;$("t-who-off").hidden=!!rs;
-  if(rs){const cls=[...new Set(ROLES.flatMap(r=>r.classes))],names=[...new Set(lists.flatMap(l=>l.cands.slice(0,top).map(p=>p.r.name)))];
+  if(rs){const cls=[...new Set(RL.flatMap(r=>r.classes||ALLC))],names=[...new Set(lists.flatMap(l=>l.cands.slice(0,top).map(p=>p.r.name)))];
     $("t-who-note").textContent=`For use while logged in on ${rs}, since /who does not reach other rulesets. Paste these into the game chat one at a time. The first group lists everyone online of a class at these levels (the game shows about 50 results per search); the second checks the listed players by name.`;
     $("t-who").value=cls.map(c=>`/who ${lo}-${hi} c-"${c}"`).join("\n")+"\n\n"+names.map(n=>`/who n-"${n}"`).join("\n")}
   const how=$("t-how");how.replaceChildren();const p1=document.createElement("p");
   p1.textContent=`Each candidate gets a 0 to 100 score per role. Every ingredient is turned into a percentile among the ${fmt(pool.length)} ${faction} characters at these levels with enough games (100 = best of them), then blended with the role's weights. Before ranking, each rate is blended with ${SHRINK} games of average play, so a 9-1 record counts for less than 90-10.`;
-  const ul=document.createElement("ul");ROLES.forEach(r=>{const li=document.createElement("li");li.textContent=r.name+": "+Object.entries(r.weights).map(([k,w])=>w+"% "+(k==="obj1"?obj+" per game":WNAME[k])).join(", ");ul.append(li)});how.append(p1,ul);
+  const ul=document.createElement("ul");RL.forEach(r=>{const li=document.createElement("li");li.textContent=r.name+": "+Object.entries(r.weights).map(([k,w])=>w+"% "+(k==="obj1"?obj+" per game":k==="obj2"?obj2+" per game":WNAME[k])).join(", ");ul.append(li)});how.append(p1,ul);
   $("meta").textContent=`data built ${new Date(M.built*1000).toLocaleString()}`}
 
 // ---------- shell ----------
@@ -215,7 +228,8 @@ async function boot(){try{
   M=await fetch("manifest.json",{cache:"no-store"}).then(r=>r.json());const d=await fetch(M.data).then(r=>r.json()),ix={};d.cols.forEach((c,i)=>ix[c]=i);
   G={members:d.guild_members,read:d.guild_read};
   D=d.rows.map(a=>{const r={slug:a[ix.slug],name:a[ix.name],lname:(a[ix.name]||"").toLowerCase(),level:a[ix.level],ruleset:d.rulesets[a[ix.rs]]||"",faction:d.factions[a[ix.fa]]||"",cls:d.classes[a[ix.cl]]||"",gi:a[ix.guild],guild:a[ix.guild]>=0?d.guilds[a[ix.guild]]:null,
-      rank:a[ix.rank],hk:a[ix.hk],bgp:a[ix.bgp],bgw:a[ix.bgw],bghk:a[ix.bghk],bgkb:a[ix.bgkb],bgd:a[ix.bgd],gain:a[ix.gain],ts:a[ix.ts],ll:ix.ll==null?null:a[ix.ll],bg:{}};
+      rank:a[ix.rank],hk:a[ix.hk],bgp:a[ix.bgp],bgw:a[ix.bgw],bghk:a[ix.bghk],bgkb:a[ix.bgkb],bgd:a[ix.bgd],gain:a[ix.gain],ts:a[ix.ts],ll:ix.ll==null?null:a[ix.ll],spec:ix.sp!=null&&a[ix.sp]>=0?d.specs[a[ix.sp]]:null,bg:{}};
+    r.tree=r.spec?r.spec.split(" / ")[0].replace(/ \d+$/,""):null;
     r.win_pct=r.bgp?Math.round(100*r.bgw/r.bgp):null;r.kd=r.bghk!=null&&r.bgd?Math.round(100*r.bghk/r.bgd)/100:null;
     for(const b in BGN)r.bg[b]={g:a[ix[b+"_g"]],w:a[ix[b+"_w"]],hk:a[ix[b+"_hk"]],kb:a[ix[b+"_kb"]],d:a[ix[b+"_d"]],o1:a[ix[b+"_o1"]],o2:a[ix[b+"_o2"]]};return r});
   if(!M.with_login)document.querySelectorAll(".login").forEach(e=>e.hidden=true);
