@@ -28,11 +28,11 @@ h2{font-size:15px;margin:26px 0 6px;color:var(--acc)}
 .role tr.pick td:first-child{color:var(--acc);font-weight:700}.idx{font-weight:700;color:var(--acc)}
 textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:10px;font:12.5px ui-monospace,Menlo,monospace}
 .cov{display:inline-block;width:46px;height:6px;background:#2c313a;border-radius:3px;margin-left:6px;vertical-align:middle;overflow:hidden}.cov i{display:block;height:100%;background:var(--acc)}
-#about{max-width:980px}#about p,#about li,#about dd{line-height:1.55}#about dt{font-weight:600;margin-top:10px}#about dd{margin:2px 0 0;color:#c3c8d0}
+#about{max-width:1400px}#about>p,#about>ul,#about>dl{max-width:980px}#about p,#about li,#about dd{line-height:1.55}#about dt{font-weight:600;margin-top:10px}#about dd{margin:2px 0 0;color:#c3c8d0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}.tile b{display:block;font-size:22px}.tile span{font-size:12px;color:var(--dim)}
 #loading{padding:60px 24px;color:var(--dim)}
-#char{max-width:1100px}#char h3{font-size:14px;margin:16px 0 4px}#char li{margin:5px 0;line-height:1.5}.mini{width:auto;min-width:420px}.mini th{cursor:default}
+#char{max-width:1400px}#styles{max-width:1400px}#styles h3{font-size:14px;margin:0 0 6px}#styles .mini td,#styles .mini th{padding:6px 12px}#styles .mini td:not(.n){white-space:normal}.term{cursor:pointer!important}#char h3{font-size:14px;margin:16px 0 4px}#char li{margin:5px 0;line-height:1.5}.mini{width:auto;min-width:420px}.mini th{cursor:default}
 .doll{display:grid;grid-template-columns:minmax(0,260px) minmax(220px,320px) minmax(0,260px);justify-content:center;gap:10px 2px;margin:10px 0}
 .doll .pic{grid-column:2;grid-row:1;position:relative;min-height:440px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#262b35,transparent 70%);display:flex;align-items:center;justify-content:center}
 .doll .pic img{position:absolute;left:50%;top:47%;height:170%;transform:translate(-50%,-50%)}
@@ -47,13 +47,13 @@ textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1p
 .trees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:760px}.tree{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px 14px}
 .tree h3{margin:0 0 8px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tgrid{display:grid;gap:10px 8px;justify-content:center}.tgrid .tnode{width:100%;height:auto;aspect-ratio:1}
 .term{border-bottom:1px dotted var(--acc);cursor:help}
-.bgcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}.bgcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0;overflow:hidden}.bgcard .tnote{margin:6px 0 0}
+.bgcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;align-items:start}.bgcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0;overflow-x:auto}.bgcard .tnote{margin:6px 0 0}
 .bgcard h3{margin:0 0 6px!important}.bgcard table{width:100%!important;min-width:0!important}.bgcard td,.bgcard th{padding:5px 6px;white-space:normal}.bgcard td.n,.bgcard th.n{white-space:nowrap;width:1%}
 .tnode{position:relative;border-color:#6fcf7f}.tnode.full{border-color:var(--acc)}.tnode.off{filter:grayscale(1) brightness(.6);opacity:.75;border-color:var(--line)}
 .tnode i{position:absolute;right:-5px;bottom:-6px;font:600 10px system-ui;background:#0e1013;border-radius:3px;padding:0 3px;color:#6fcf7f}.tnode.full i{color:var(--acc)}.tnode.off i{display:none}
 @media(max-width:760px){.doll{grid-template-columns:1fr 1fr}.doll .pic{grid-column:1/3;grid-row:1;min-height:420px}.doll .col{grid-row:2}.doll .col.r{grid-column:2}.doll .hands{grid-column:1/3;grid-row:3}}
 </style></head><body>
-<header><div id="tabs"><button data-view="rank" class="on">Rankings</button><button data-view="guilds">Guilds</button><button data-view="team">Team design</button><button data-view="about">About</button><a id="local" href="/local" hidden style="align-self:center;margin-left:8px;color:var(--acc)">Jobs and local tools</a></div>
+<header><div id="tabs"><button data-view="rank" class="on">Rankings</button><button data-view="guilds">Guilds</button><button data-view="team">Team design</button><button data-view="styles">Play styles</button><button data-view="about">About</button><a id="local" href="/local" hidden style="align-self:center;margin-left:8px;color:var(--acc)">Jobs and local tools</a></div>
 <h1 id="title">WoW Forever PvP, by level bracket</h1><div id="meta"></div></header>
 <div id="loading">Loading data…</div>
 
@@ -109,6 +109,7 @@ textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1p
 </section>
 </div>
 
+<div id="v-styles" hidden><section id="styles"><div id="s-body"></div></section></div>
 <div id="v-char" hidden><section id="char"><p><button id="c-back" type="button">← Back</button></p><div id="c-body"></div></section></div>
 <div id="v-about" hidden><section id="about">
   <div class="tiles" id="a-tiles"></div>
@@ -240,12 +241,12 @@ function renderTeam(){fitBrackets();const b=$("t-bracket").value;let[lo,hi]=b===
   const lists=RL.map(role=>({role,cands:shown.filter(p=>inRole(p,role)).sort((x,y)=>y.index[role.key]-x.index[role.key])}));
   $("t-roles").replaceChildren(...lists.map(({role,cands})=>{const box=document.createElement("div");box.className="role";const h=document.createElement("h3");h.textContent=role.name;
     const sp=document.createElement("span");sp.textContent=`${bg==="av"?"top":"pick"} ${role.slots} · ${role.classes?role.classes.join(", "):"any class"} · ${cands.length} candidates`;h.append(sp);const tb=document.createElement("table"),hr=tb.insertRow();
-    ["#","Player","Class","Talents","Lvl","Ruleset","Index","W–L","Win %","KBs/game","HKs/game","Deaths/game","K/D",...OBJ[bg].map(o=>cap(o)+"/game"),"Checked"].forEach((x,i)=>{const th=document.createElement("th");th.textContent=x;if(i>5||i===4)th.className="n";hr.append(th)});
+    ["#","Player","Class","Talents","Style","Lvl","Ruleset","Index","W–L","Win %","KBs/game","HKs/game","Deaths/game","K/D",...OBJ[bg].map(o=>cap(o)+"/game"),"Checked"].forEach((x,i)=>{const th=document.createElement("th");th.textContent=x;if(i>6||i===5)th.className="n";if(x==="Style")th.title="How this player actually plays here, from their per-game record. Hover a style for what it means.";hr.append(th)});
     cands.slice(0,top).forEach((p,i)=>{const tr=tb.insertRow(),r=p.r,x=p.b;if(i<role.slots)tr.className="pick";td(tr,i+1,"dim");const nm=td(tr,"");nm.append(armory(r.name,r.slug));
       if(r.guild){const g=document.createElement("span");g.className="dim";g.textContent="  <"+r.guild+">";nm.append(g)}
-      td(tr,r.cls);td(tr,r.spec||"not read","dim");td(tr,r.level,"n");td(tr,r.ruleset);td(tr,p.index[role.key].toFixed(1),"n idx");td(tr,x.w+"–"+(x.g-x.w),"n");td(tr,Math.round(100*x.w/x.g)+"%","n");
+      td(tr,r.cls);td(tr,r.spec||"not read","dim");const st=playStyle(pool,p,bg),sc=td(tr,"");if(st){const sp=el("span",st.name+(st.near?" / "+st.near:""),"term");hint(sp,()=>[el("div",st.terms[st.name]),...(st.near?[el("div","Also close to: "+st.terms[st.near])]:[])]);sc.append(sp)}else{sc.textContent="–";sc.className="dim"}td(tr,r.level,"n");td(tr,r.ruleset);td(tr,p.index[role.key].toFixed(1),"n idx");td(tr,x.w+"–"+(x.g-x.w),"n");td(tr,Math.round(100*x.w/x.g)+"%","n");
       td(tr,(x.kb/x.g).toFixed(1),"n");td(tr,(x.hk/x.g).toFixed(1),"n");td(tr,(x.d/x.g).toFixed(1),"n");td(tr,x.d?(x.hk/x.d).toFixed(1):"–","n");OBJ[bg].forEach((_,k)=>td(tr,((x["o"+(k+1)]||0)/x.g).toFixed(2),"n"));td(tr,ago(r.ts)+" before","n dim")});
-    if(!cands.length){const c=tb.insertRow().insertCell();c.colSpan=14+OBJ[bg].length;c.className="dim";c.textContent="No candidates of these classes."}box.append(h,tb);return box}));
+    if(!cands.length){const c=tb.insertRow().insertCell();c.colSpan=15+OBJ[bg].length;c.className="dim";c.textContent="No candidates of these classes."}box.append(h,tb);return box}));
   const used=new Set(),parts=lists.map(({role,cands})=>{const names=[];for(const p of cands){if(names.length>=role.slots+alts)break;if(used.has(p.r.slug))continue;used.add(p.r.slug);names.push(p.r.name)}return`${role.short}: ${names.join(", ")||"-"}`});
   const lines=chatLines(`${bg.toUpperCase()} ${faction} ${lv}${rs?" "+rs:""}${bg==="av"?" standouts":""}`,parts),long=lines.some(l=>l.length>255);$("t-share").value=lines.join("\n");$("t-share").rows=Math.max(3,lines.length*2);
   $("t-share-len").textContent=lines.length===1?`${lines[0].length} characters. Fits in one in-game chat message (limit 255).`:`${lines.length} messages (${lines.map(l=>l.length).join(", ")} characters), one per line, each within the game's 255-character limit.`+(long?" One role alone is too long: lower the alternates.":"");$("t-share-len").className="note"+(long?" over":"");
@@ -259,9 +260,10 @@ function renderTeam(){fitBrackets();const b=$("t-bracket").value;let[lo,hi]=b===
   $("meta").textContent=`data built ${new Date(M.built*1000).toLocaleString()}`}
 
 // ---------- shell ----------
-function show(v){view=v;if(v!=="char"&&location.hash.startsWith("#c/"))history.replaceState(null,"",location.pathname+location.search);const tip=$("tip");if(tip)tip.hidden=true;for(const k of["rank","guilds","team","about","char"])$("v-"+k).hidden=k!==v;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
-  $("title").textContent={rank:"WoW Forever PvP, by level bracket",guilds:"Guild rankings",team:"Team design",about:"About"}[v];
+function show(v){view=v;if(v!=="char"&&location.hash.startsWith("#c/"))history.replaceState(null,"",location.pathname+location.search);const tip=$("tip");if(tip)tip.hidden=true;for(const k of["rank","guilds","team","styles","about","char"])$("v-"+k).hidden=k!==v;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
+  $("title").textContent={rank:"WoW Forever PvP, by level bracket",guilds:"Guild rankings",team:"Team design",styles:"Play styles",about:"About"}[v];
   if(v==="char"){$("meta").textContent="";return}
+  if(v==="styles"){renderStyles();return}
   if(v==="rank")renderRank();else if(v==="guilds")renderGuilds();else if(v==="team")renderTeam();else $("meta").textContent=`data built ${new Date(M.built*1000).toLocaleString()}`}
 // ---------- character page: every conclusion on it is worked out here, in the browser, from raw data ----------
 const SLOTS=["Head","Neck","Shoulders","Back","Chest","Shirt","Tabard","Wrist","Hands","Waist","Legs","Feet","Ring 1","Ring 2","Trinket 1","Trinket 2","Main Hand","Off Hand","Ranged","Ammo"];
@@ -278,13 +280,14 @@ function hint(node,fill){node.onmouseenter=()=>{let tip=$("tip");if(!tip){tip=el
 function poolFor(lo,hi,faction,bg){const k=[lo,hi,faction,bg].join();if(!POOLS.has(k))POOLS.set(k,teamPool(lo,hi,faction,bg,25).pool);return POOLS.get(k)}
 const once=(url)=>fetch(url+"?v="+M.built).then(r=>r.ok?r.json():null).catch(()=>null);
 async function classFile(r){const key=(r.level>=60?"60":Math.max(1,Math.floor(r.level/10)*10))+"-"+(r.cls||"x").toLowerCase();if(!(key in GFILES))GFILES[key]=once("g/"+key+".json");return GFILES[key]}
-// Which of the play styles found in the data this player is nearest to, measured against the same pool.
-function playStyle(pool,me,bg){const st=STYLES&&STYLES[bg];if(!st||pool.length<30)return null;const word=f=>STYLE_WORDS[f]||OBJ[bg][+f[3]-1];
-  const z=st.features.map(f=>{const v=pool.map(p=>Math.log1p(Math.max(0,p[f]||0))),m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)||1;return(Math.log1p(Math.max(0,me[f]||0))-m)/sd});
-  const d=st.centers.map((c,i)=>[Math.sqrt(c.reduce((a,x,j)=>a+(x-z[j])**2,0)),i]).sort((a,b)=>a[0]-b[0]),g=d[0][1],name=st.names[g+1];
-  const marks=(c,min,n)=>c.map((v,j)=>[v,st.features[j]]).filter(x=>Math.abs(x[0])>=min).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).slice(0,n).map(([v,f])=>(v>0?"more ":"fewer ")+word(f));
-  const mine=marks(st.centers[g],.5,3);if(!name||!mine.length)return null;const terms={};
-  st.centers.forEach((c,i)=>{const n=st.names[i+1];if(n)terms[n]=`${n}: ${marks(c,.4,4).join(", ")} per game than others in the same bracket and faction. One of ${st.centers.length} ways of playing ${BGN[bg]} that show up in players' per-game records at every level, whatever their class. The grouping comes from the data; the name is our own shorthand. Many players sit between two.`});
+// Which of the play styles found in the data a player is nearest to, measured against their own pool.
+const STYLE_STATS=new WeakMap(),cap1=t=>t.replace(/^./,c=>c.toUpperCase());
+function styleNearest(pool,me,bg){const st=STYLES[bg];let S=STYLE_STATS.get(pool);
+  if(!S){S=st.features.map(f=>{const v=pool.map(p=>Math.log1p(Math.max(0,p[f]||0))),m=v.reduce((a,b)=>a+b,0)/v.length;return[m,Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)||1]});STYLE_STATS.set(pool,S)}
+  const z=st.features.map((f,j)=>(Math.log1p(Math.max(0,me[f]||0))-S[j][0])/S[j][1]);return st.centers.map((c,i)=>[Math.sqrt(c.reduce((a,x,j)=>a+(x-z[j])**2,0)),i]).sort((a,b)=>a[0]-b[0])}
+function styleMarks(st,c,bg,min,n){return c.map((v,j)=>[v,st.features[j]]).filter(x=>Math.abs(x[0])>=min).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).slice(0,n).map(([v,f])=>(v>0?"more ":"fewer ")+(STYLE_WORDS[f]||OBJ[bg][+f[3]-1]))}
+function playStyle(pool,me,bg){const st=STYLES&&STYLES[bg];if(!st||pool.length<30)return null;const d=styleNearest(pool,me,bg),g=d[0][1],name=st.names[g+1],mine=styleMarks(st,st.centers[g],bg,.5,3);if(!name||!mine.length)return null;const terms={};
+  st.centers.forEach((c,i)=>{const n=st.names[i+1];if(n)terms[n]=`${n}: ${styleMarks(st,c,bg,.4,4).join(", ")} per game than others in the same bracket and faction. One of ${st.centers.length} ways of playing ${BGN[bg]} that show up in players' per-game records at every level, whatever their class. Click for the Play styles tab.`});
   return{name,marks:mine.join(", "),near:d.length>1&&d[1][0]-d[0][0]<.35?st.names[d[1][1]+1]:null,terms}}
 // Records, percentiles, standings and observations. Observations only state strengths and neutral facts.
 function analyse(r){const level=r.level||0,dec=Math.floor(level/10)*10,[lo,hi]=level>=60?[60,60]:[dec,dec+9],parked=level>=hi-1,plo=parked?Math.max(lo,hi-1):lo;
@@ -388,6 +391,51 @@ function aboutStats(){const sum=(a,f)=>a.reduce((x,r)=>x+(f(r)||0),0),by=(f)=>{c
     tb("Battlegrounds",["","Appearances","Players with 25+"],Object.keys(BGN).map(b=>[BGN[b],fmt(sum(D,r=>r.bg[b].g)),fmt(D.filter(r=>r.bg[b].g>=25).length)])),
     tb("Classes",["","Characters","Share"],by(r=>r.cls).map(([c,n])=>[c,fmt(n),pc(n,D.length)])),
     tb("Rulesets",["","Characters","Share"],by(r=>r.ruleset).map(([c,n])=>[c,fmt(n),pc(n,D.length)])))}
+// ---------- play styles tab: what the data says about how each battleground is played ----------
+let stylesBg="wsg";
+function renderStyles(){const box=$("s-body");box.replaceChildren();const bgs=Object.keys(STYLES||{});if(!bgs.length){box.append(el("p","No play styles are included in this build.","note"));return}
+  if(!STYLES[stylesBg])stylesBg=bgs[0];const bg=stylesBg,st=STYLES[bg],K=st.centers.length,names=st.centers.map((_,i)=>st.names[i+1]||"Style "+(i+1)),pc=(a,b)=>b?Math.round(100*a/b):null,pct=(a,b)=>b?pc(a,b)+"%":"–";
+  const sw=el("p");bgs.forEach(b=>{const bt=el("button",BGN[b]);if(b===bg)bt.className="on";bt.onclick=()=>{stylesBg=b;renderStyles()};sw.append(bt," ")});box.append(sw);
+  const B=[[18,19],[28,29],[38,39],[48,49],[58,59],[60,60]].filter(x=>x[1]>=BGMIN[bg]).map(([lo,hi])=>{const people=[];
+    for(const f of["Alliance","Horde"]){const pool=poolFor(lo,hi,f,bg);if(pool.length<30)continue;for(const p of pool)people.push({p,g:styleNearest(pool,p,bg)[0][1]})}
+    return{name:lo===hi?String(hi):lo+"-"+hi,hi,people,of:g=>people.filter(x=>x.g===g)}}).filter(b=>b.people.length>=30);
+  if(!B.length){box.append(el("p","Too few players with 25+ games here to say anything yet.","note"));return}
+  const all=B.flatMap(b=>b.people),low=B.filter(b=>b.hi<60).flatMap(b=>b.people),wr=a=>pct(a.reduce((x,y)=>x+y.p.b.w,0),a.reduce((x,y)=>x+y.p.b.g,0));
+  const classShare=(people,g,minN)=>{const tot={},mine={};for(const x of people){const c=x.p.r.cls;tot[c]=(tot[c]||0)+1;if(x.g===g)mine[c]=(mine[c]||0)+1}
+    return Object.keys(tot).filter(c=>tot[c]>=minN).map(c=>[c,pc(mine[c]||0,tot[c])]).sort((a,b)=>b[1]-a[1])};
+  const range=v=>{const a=v.filter(x=>x!=null);if(!a.length)return"–";const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?lo+"%":lo+"–"+hi+"%"};
+  box.append(el("p",`${fmt(all.length)} players with 25 or more ${BGN[bg]} games, at the top two levels of each bracket, sorted into ${K} play styles by what they do per game. The styles were found by grouping players on their per-game numbers alone, with no knowledge of class or talents, and the same ${K} turned up at every bracket. The names are our own shorthand. Players lie on a continuum, so many sit between two styles; each is counted under the nearest.`,"note"));
+  box.append(el("h2","The styles"));const cards=el("div",null,"bgcards");box.append(cards);
+  names.forEach((n,g)=>{const c=el("div",null,"bgcard");c.append(el("h3",n));const ul=el("ul");ul.style.cssText="margin:4px 0;padding-left:18px";
+    const li=t=>{const x=el("li",t);x.style.margin="3px 0";ul.append(x)};
+    li(cap1(styleMarks(st,st.centers[g],bg,.4,4).join(", "))+" per game than others in the same bracket and faction.");
+    li(`${range(B.map(b=>pc(b.of(g).length,b.people.length)))} of players, depending on the bracket.`);
+    li(`Win ${range(B.map(b=>{const m=b.of(g);return pc(m.reduce((x,y)=>x+y.p.b.w,0),m.reduce((x,y)=>x+y.p.b.g,0))}))} of their games.`);
+    const cs=classShare(low.length?low:all,g,20).filter(x=>x[1]>=25).slice(0,4);if(cs.length)li((low.length?"Below level 60, most":"Most")+" often: "+cs.map(([c,s])=>`${c} (${s}% of them)`).join(", ")+".");
+    c.append(ul);cards.append(c)});
+  const table=(heads,rows)=>{const t=el("table",null,"mini"),hr=t.insertRow();heads.forEach((h,i)=>{const th=el("th",h);if(i)th.className="n";hr.append(th)});rows.forEach(x=>{const tr=t.insertRow();x.forEach((v,i)=>{const d=tr.insertCell();d.textContent=v;if(i)d.className="n"})});return t};
+  box.append(el("h2","How common each style is, by bracket"),table(["Levels","Players",...names],B.map(b=>[b.name,fmt(b.people.length),...names.map((_,g)=>pct(b.of(g).length,b.people.length))])));
+  box.append(el("h2","How often each style wins, by bracket"),el("p","Lifetime win rate of the players in each style. A style that is defined by an objective, such as capturing flags, wins more partly because that objective is what wins the game.","note"),table(["Levels",...names],B.map(b=>[b.name,...names.map((_,g)=>wr(b.of(g)))])));
+  box.append(el("h2","Which classes play each style"),el("p","The share of each class that plays the style, for classes with at least 10 players in the bracket. Only shares of 25% or more are listed.","note"));
+  const cw=el("div",null,"bgcards");box.append(cw);
+  names.forEach((n,g)=>{const c=el("div",null,"bgcard");c.append(el("h3",n));const t=el("table"),tb=(a,b)=>{const tr=t.insertRow(),x=tr.insertCell(),y=tr.insertCell();x.textContent=a;x.className="dim";x.style.width="1%";y.textContent=b};
+    B.forEach(b=>tb(b.name,classShare(b.people,g,10).filter(x=>x[1]>=25).slice(0,5).map(([k,s])=>`${k} ${s}%`).join(", ")||"no class above 25%"));c.append(t);cw.append(c)});
+  const builds=(people,g)=>{const m={},sp={};for(const x of people){if(x.g!==g||!x.p.r.tree)continue;const k=x.p.r.tree+" "+x.p.r.cls;m[k]=(m[k]||0)+1;(sp[k]||(sp[k]={}))[x.p.r.spec]=(sp[k][x.p.r.spec]||0)+1}
+    const n=Object.values(m).reduce((a,b)=>a+b,0);return n<8?"too few talents read":Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,c])=>{const top=Object.entries(sp[k]).sort((a,b)=>b[1]-a[1])[0];return`${k} ${pc(c,n)}%`+(top[1]>=3&&top[1]/c>=.3?` (often ${top[0]})`:"")}).join("; ")};
+  const hi60=B.filter(b=>b.hi===60).flatMap(b=>b.people);
+  box.append(el("h2","Talent builds behind each style"),el("p","Among players of the style whose talents have been read: the most common main tree and class, with the usual point split where one stands out. Level 60 is listed apart because many players there are specced for raids at the moment.","note"),
+    table(["Style",...(low.length?["Below level 60"]:[]),...(hi60.length?["Level 60"]:[])],names.map((n,g)=>[n,...(low.length?[builds(low,g)]:[]),...(hi60.length?[builds(hi60,g)]:[])])));
+  const notes=[];names.forEach((n,g)=>{const lead=B.map(b=>[b.name,classShare(b.people,g,10)[0]]).filter(x=>x[1]&&x[1][1]>=25);const kinds=[...new Set(lead.map(x=>x[1][0]))];
+    if(kinds.length>1){const runs=[];for(const[b,[c]]of lead){const last=runs[runs.length-1];if(last&&last[0]===c)last[2]=b;else runs.push([c,b,b])}
+      notes.push(`${n}: the class most drawn to it changes with level: `+runs.map(([c,a,z])=>`${c}s at ${a===z?a:a+" to "+z}`).join(", then ")+".")}else if(kinds.length===1&&lead.length===B.length)notes.push(`${n}: ${kinds[0]}s are the class most drawn to it at every bracket.`)});
+  const best=B.map(b=>{let w=-1,k=0;names.forEach((_,g)=>{const m=b.of(g),v=m.reduce((x,y)=>x+y.p.b.w,0)/Math.max(1,m.reduce((x,y)=>x+y.p.b.g,0));if(m.length>=10&&v>w){w=v;k=g}});return names[k]}),bk=[...new Set(best)];
+  notes.push(bk.length===1?`${bk[0]} have the highest win rate at every bracket.`:"Highest win rate by bracket: "+B.map((b,i)=>`${best[i]} at ${b.name}`).join(", ")+".");
+  for(const role of rolesFor(bg)){if(!role.classes)continue;const tally={};let n=0;for(const b of B)for(const f of["Alliance","Horde"]){const pool=poolFor(...(b.name==="60"?[60,60]:b.name.split("-").map(Number)),f,bg);
+      pool.filter(p=>inRole(p,role)).sort((x,y)=>y.index[role.key]-x.index[role.key]).slice(0,8).forEach(p=>{const s=names[styleNearest(pool,p,bg)[0][1]];tally[s]=(tally[s]||0)+1;n++})}
+    if(n>=16)notes.push(`Team design's top ${role.name.toLowerCase().replace(/s$/,"")} candidates (best 8 per faction and bracket) play as: `+Object.entries(tally).sort((a,b)=>b[1]-a[1]).map(([s,c])=>`${s} ${pc(c,n)}%`).join(", ")+".")}
+  box.append(el("h2","What stands out"));const ul=el("ul");notes.forEach(t=>ul.append(el("li",t)));box.append(ul);
+  box.append(el("h2","How this was worked out"),el("p",`For every player, five per-game numbers (${st.features.map(f=>STYLE_WORDS[f]||OBJ[bg][+f[3]-1]).join(", ")}) are compared with others of the same faction in the same bracket, so a style means the same relative behaviour at level 19 as at 60. Players were then grouped by similarity. The number of styles is the one that came back the same when the grouping was repeated on different samples of players. Healing is not in Blizzard's published numbers, so a style marked by few kills mixes players who heal with players who simply do less. Records are lifetime totals, so a player's style includes games from lower brackets.`,"note"));
+  $("meta").textContent=`data built ${new Date(M.built*1000).toLocaleString()}`}
 async function boot(){try{
   M=await fetch("manifest.json",{cache:"no-store"}).then(r=>r.json());const d=await fetch(M.data).then(r=>r.json()),ix={};d.cols.forEach((c,i)=>ix[c]=i);
   G={members:d.guild_members,read:d.guild_read};
@@ -396,7 +444,7 @@ async function boot(){try{
     r.tree=r.spec?r.spec.split(" / ")[0].replace(/ \d+$/,""):null;
     r.win_pct=r.bgp?Math.round(100*r.bgw/r.bgp):null;r.kd=r.bghk!=null&&r.bgd?Math.round(100*r.bghk/r.bgd)/100:null;
     for(const b in BGN)r.bg[b]={g:a[ix[b+"_g"]],w:a[ix[b+"_w"]],hk:a[ix[b+"_hk"]],kb:a[ix[b+"_kb"]],d:a[ix[b+"_d"]],o1:a[ix[b+"_o1"]],o2:a[ix[b+"_o2"]],o3:ix[b+"_o3"]==null?0:a[ix[b+"_o3"]]};return r});
-  D.forEach(r=>BYSLUG.set(r.slug,r));STYLES=await once("styles.json")||{};$("c-back").onclick=()=>show(backView);window.onhashchange=route;
+  D.forEach(r=>BYSLUG.set(r.slug,r));STYLES=await once("styles.json")||{};$("c-back").onclick=()=>show(backView);window.onhashchange=route;document.addEventListener("click",e=>{if(e.target.classList&&e.target.classList.contains("term")){const b=Object.keys(STYLES).find(k=>Object.values(STYLES[k].names).includes(e.target.textContent.split(" / ")[0]));if(view==="team")stylesBg=$("t-bg").value;else if(b)stylesBg=b;show("styles");window.scrollTo(0,0)}});
   if(!M.with_login)document.querySelectorAll(".login").forEach(e=>e.hidden=true);
   options("ruleset",d.rulesets,"All");options("g-ruleset",d.rulesets,"All");options("t-ruleset",d.rulesets,"All (cross-ruleset)");options("faction",d.factions,"All");options("g-faction",d.factions,"All");options("cls",d.classes,"All");
   $("brackets").append(...BR.map(([t],i)=>{const b=document.createElement("button");b.textContent=t;if(!i)b.className="on";b.onclick=()=>{bracket=i;[...$("brackets").children].forEach((x,j)=>x.classList.toggle("on",j===i));renderRank()};return b}));
