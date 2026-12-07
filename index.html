@@ -118,20 +118,27 @@ const $=id=>document.getElementById(id), fmt=n=>n==null?"–":Number(n).toLocale
 const BR=[["All",1,60],["10-19",10,19],["20-29",20,29],["30-39",30,39],["40-49",40,49],["50-59",50,59],["60",60,60]];
 const BGN={wsg:"Warsong Gulch",ab:"Arathi Basin",av:"Alterac Valley",di:"Darkspear Islands"};
 const BGMIN={wsg:10,ab:20,di:30,av:51};
-const OBJ={wsg:["flags captured","flags returned"],ab:["bases assaulted","bases defended"],av:["towers captured","towers defended"],di:["flags captured","bases assaulted"]};
+const OBJ={wsg:["flags captured","flags returned"],ab:["bases assaulted","bases defended"],av:["towers captured","towers defended"],di:["flags captured","bases assaulted","bases defended"]};
 const RANKS={Alliance:["Private","Corporal","Sergeant","Master Sergeant","Sergeant Major","Knight","Knight-Lieutenant","Knight-Captain","Knight-Champion","Lieutenant Commander","Commander","Marshal","Field Marshal","Grand Marshal"],
   Horde:["Scout","Grunt","Sergeant","Senior Sergeant","First Sergeant","Stone Guard","Blood Guard","Legionnaire","Centurion","Champion","Lieutenant General","General","Warlord","High Warlord"]};
 const ALLC=["Druid","Hunter","Mage","Paladin","Priest","Rogue","Shaman","Warlock","Warrior"];
-const ROLES_AB=[{key:"heal",name:"Healers",short:"Heal",slots:4,classes:["Priest","Paladin","Shaman","Druid"],kinds:["heal"],weights:{win:45,survive:30,hkpg:15,obj2:10}},
-  {key:"def",name:"Base defenders",short:"Def",slots:3,classes:null,weights:{obj2:45,win:35,survive:20}},
-  {key:"dps",name:"Assault / roamers",short:"Assault",slots:8,classes:["Hunter","Rogue","Warrior","Mage","Warlock"],kinds:["dps","ctrl"],weights:{obj1:30,kbpg:25,win:25,kd:20}}];
+const NOTHEAL=["dps","ctrl","fc"],HEALC=["Priest","Paladin","Shaman","Druid"];
+const ROLES_AB=[{key:"heal",name:"Healers",short:"Heal",slots:4,classes:HEALC,kinds:["heal"],weights:{win:45,survive:30,hkpg:15,obj2:10}},
+  {key:"def",name:"Node defenders",short:"Nodes",slots:3,classes:["Rogue","Hunter","Druid"],only:["Rogue","Hunter","Druid"],kinds:NOTHEAL,weights:{obj2:35,obj1:20,win:25,survive:20}},
+  {key:"dps",name:"Teamfighters",short:"Fight",slots:8,classes:["Warrior","Mage","Warlock","Shaman","Paladin"],only:["Warrior","Mage","Warlock","Shaman","Paladin"],kinds:NOTHEAL,weights:{win:30,kbpg:30,kd:20,hkpg:20}}];
+const ROLES_DI=[{key:"heal",name:"Healers",short:"Heal",slots:4,classes:HEALC,kinds:["heal"],weights:{win:45,survive:35,hkpg:20}},
+  {key:"fc",name:"Flag runners / escorts",short:"Flag",slots:2,classes:["Druid","Shaman","Mage","Priest"],only:["Druid","Shaman","Mage","Priest"],kinds:null,weights:{obj1:45,win:30,survive:25}},
+  {key:"def",name:"Node sitters",short:"Nodes",slots:2,classes:["Hunter","Rogue"],only:["Hunter","Rogue"],kinds:null,weights:{obj3:40,win:30,survive:30}},
+  {key:"dps",name:"Mid-brawl",short:"Brawl",slots:7,classes:["Warrior","Rogue","Hunter","Mage","Warlock","Paladin","Shaman"],kinds:NOTHEAL,weights:{kbpg:30,kd:25,win:25,hkpg:20}}];
 // What each talent tree means in a battleground, matched on a word in the tree's name. Unlisted or unread: go by class.
 const SPEC_KINDS={Druid:[["feral",["fc","dps"]],["restoration",["heal","fc"]],["balance",["ctrl"]]],Priest:[["discipline",["heal"]],["holy",["heal"]],["shadow",["dps"]]],
   Paladin:[["holy",["heal"]],["retribution",["dps"]],["protection",["fc"]]],Shaman:[["restoration",["heal","fc"]],["enhancement",["dps","fc"]],["elemental",["dps"]]],
   Warrior:[["arms",["dps"]],["fury",["dps"]],["protection",["fc"]]],Rogue:[["",["dps"]]],Hunter:[["",["dps"]]],Mage:[["",["ctrl"]]],Warlock:[["",["ctrl"]]]};
 function specKinds(cls,tree){for(const[w,k]of SPEC_KINDS[cls]||[])if(tree.toLowerCase().includes(w))return k;return null}
-const rolesFor=bg=>bg==="ab"?ROLES_AB:ROLES;
-function inRole(p,role){if(!role.classes)return true;const k=p.r.tree?specKinds(p.r.cls,p.r.tree):null;return k?k.some(x=>role.kinds.includes(x)):role.classes.includes(p.r.cls)}
+const ROLES_AV=[{key:"push",name:"Tower takers",short:"Towers",slots:5,classes:null,weights:{obj1:50,win:30,kbpg:20}},{key:"hold",name:"Tower defenders",short:"Defense",slots:5,classes:null,weights:{obj2:50,win:30,survive:20}},
+  {key:"fight",name:"Fighters",short:"Fighters",slots:5,classes:null,weights:{kbpg:40,kd:30,win:30}},{key:"win",name:"Most reliable winners",short:"Winners",slots:5,classes:null,weights:{win:70,survive:30}}];
+const rolesFor=bg=>({ab:ROLES_AB,av:ROLES_AV,di:ROLES_DI})[bg]||ROLES;
+function inRole(p,role){if(!role.classes)return true;if(role.only&&!role.only.includes(p.r.cls))return false;const k=p.r.tree?specKinds(p.r.cls,p.r.tree):null;return k&&role.kinds?k.some(x=>role.kinds.includes(x)):role.classes.includes(p.r.cls)}
 function chatLines(head,parts){const lines=[];let cur=head;for(const p of parts){if((cur+" | "+p).length>255&&cur!==head){lines.push(cur);cur=head+" (cont.) | "+p}else cur+=" | "+p}lines.push(cur);return lines}
 const ROLES=[{key:"fc",name:"Flag carrier",short:"FC",slots:1,classes:["Druid","Shaman"],kinds:["fc"],weights:{win:40,obj1:30,survive:30}},
   {key:"heal",name:"Healers",short:"Heal",slots:3,classes:["Priest","Paladin","Shaman","Druid"],kinds:["heal"],weights:{win:50,survive:30,hkpg:20}},
@@ -186,30 +193,35 @@ function renderGuilds(){const b=$("g-bracket").value,[lo,hi]=!b?[1,60]:b==="60"?
   $("meta").textContent=`${fmt(m.size)} guilds with at least one listed member · data built ${new Date(M.built*1000).toLocaleString()}`}
 
 // ---------- team design ----------
+// only offer brackets the chosen battleground is open to (Arathi Basin from 20, Darkspear Islands from 30, Alterac Valley from 51)
+function fitBrackets(){const min={wsg:10,ab:20,di:30,av:51}[$("t-bg").value]||10;let first=null;
+  for(const o of $("t-bracket").options){const hi=o.text==="60"?60:+o.text.split("-")[1],ok=hi>=min;o.hidden=o.disabled=!ok;if(ok&&!first)first=o}
+  if($("t-bracket").selectedOptions[0].disabled&&first)$("t-bracket").value=first.value}
+
 function percentiles(vals){const order=vals.map((_,i)=>i).sort((a,b)=>vals[a]-vals[b]),out=new Array(vals.length).fill(0);let i=0;
   while(i<order.length){let j=i;while(j+1<order.length&&vals[order[j+1]]===vals[order[i]])j++;const p=100*((i+j)/2)/Math.max(1,vals.length-1);for(let k=i;k<=j;k++)out[order[k]]=p;i=j+1}return out}
 function teamPool(lo,hi,faction,bg,minGames){const pool=[];
   for(const r of D){const b=r.bg[bg];if(r.level<lo||r.level>hi||r.faction!==faction||b.g<Math.max(1,minGames))continue;pool.push({r,b})}
   if(!pool.length)return{pool,avg:null};const tot={g:0,w:0,hk:0,kb:0,d:0,o1:0};for(const p of pool)for(const k in tot)tot[k]+=p.b[k];
-  const avg={};for(const k in tot)avg[k]=tot[k]/tot.g;const m=SHRINK;avg.o2=pool.reduce((a,p)=>a+p.b.o2,0)/tot.g;
-  for(const p of pool){const b=p.b,g=b.g;p.win=(b.w+m*avg.w)/(g+m);p.kbpg=(b.kb+m*avg.kb)/(g+m);p.hkpg=(b.hk+m*avg.hk)/(g+m);p.obj1=(b.o1+m*avg.o1)/(g+m);p.obj2=(b.o2+m*avg.o2)/(g+m);p.dpg=(b.d+m*avg.d)/(g+m);p.kd=(b.hk+m*avg.hk)/Math.max(1e-9,b.d+m*avg.d)}
-  const pct={};for(const[k,f,inv]of[["win","win"],["kbpg","kbpg"],["hkpg","hkpg"],["obj1","obj1"],["obj2","obj2"],["kd","kd"],["survive","dpg",1]])pct[k]=percentiles(pool.map(p=>inv?-p[f]:p[f]));
+  const avg={};for(const k in tot)avg[k]=tot[k]/tot.g;const m=SHRINK;avg.o2=pool.reduce((a,p)=>a+p.b.o2,0)/tot.g;avg.o3=pool.reduce((a,p)=>a+(p.b.o3||0),0)/tot.g;
+  for(const p of pool){const b=p.b,g=b.g;p.win=(b.w+m*avg.w)/(g+m);p.kbpg=(b.kb+m*avg.kb)/(g+m);p.hkpg=(b.hk+m*avg.hk)/(g+m);p.obj1=(b.o1+m*avg.o1)/(g+m);p.obj2=(b.o2+m*avg.o2)/(g+m);p.obj3=((b.o3||0)+m*avg.o3)/(g+m);p.dpg=(b.d+m*avg.d)/(g+m);p.kd=(b.hk+m*avg.hk)/Math.max(1e-9,b.d+m*avg.d)}
+  const pct={};for(const[k,f,inv]of[["win","win"],["kbpg","kbpg"],["hkpg","hkpg"],["obj1","obj1"],["obj2","obj2"],["obj3","obj3"],["kd","kd"],["survive","dpg",1]])pct[k]=percentiles(pool.map(p=>inv?-p[f]:p[f]));
   pool.forEach((p,i)=>{p.index={};for(const role of rolesFor(bg)){let s=0;for(const k in role.weights)s+=role.weights[k]*pct[k][i];p.index[role.key]=Math.round(s/10)/10}});return{pool,avg}}
-function renderTeam(){const b=$("t-bracket").value;let[lo,hi]=b==="60"?[60,60]:b.split("-").map(Number);if($("t-levels").value==="top2")lo=Math.max(lo,hi-1);
+function renderTeam(){fitBrackets();const b=$("t-bracket").value;let[lo,hi]=b==="60"?[60,60]:b.split("-").map(Number);if($("t-levels").value==="top2")lo=Math.max(lo,hi-1);
   const faction=$("t-faction").value,rs=$("t-ruleset").value,bg=$("t-bg").value,min=+$("t-min").value,sn=M.with_login?+$("t-seen").value:0,cut=M.built-sn*3600,top=+$("t-top").value,alts=+$("t-alts").value;
   const{pool,avg}=teamPool(lo,hi,faction,bg,min),shown=pool.filter(p=>(!rs||p.r.ruleset===rs)&&(!sn||p.r.ll>=cut)),lv=lo===hi?String(hi):lo+"-"+hi,obj=OBJ[bg][0],obj2=OBJ[bg][1],RL=rolesFor(bg),cap=x=>x.replace(/^./,c=>c.toUpperCase());
-  $("t-note").textContent=pool.length?(bg!=="wsg"&&bg!=="ab"?`${BGN[bg]} has no team layout of its own yet, so the Warsong Gulch roles are shown with this battleground's numbers. `:"")+`${fmt(pool.length)} ${faction} characters at level ${lv} have ${min}+ ${BGN[bg]} games (all rulesets); ${fmt(shown.length)} pass the other filters. Their average: ${(100*avg.w).toFixed(1)}% wins, ${avg.kb.toFixed(1)} killing blows, ${avg.hk.toFixed(1)} honorable kills and ${avg.d.toFixed(1)} deaths per game. Roles follow each player's talent tree where it has been read (${fmt(pool.filter(p=>p.r.tree).length)} of them), and class otherwise. Totals are lifetime, so they include any games played in lower brackets.`:(hi<BGMIN[bg]?`${BGN[bg]} opens at level ${BGMIN[bg]}, so there is nobody to list in this bracket. Pick a higher bracket.`:"No characters match. Try fewer minimum games.");
+  $("t-note").textContent=pool.length?(bg==="av"?`${BGN[bg]} is 40 a side with no line-up to fill, so this shows standouts by what they do, from any class, instead of a team. `:"")+`${fmt(pool.length)} ${faction} characters at level ${lv} have ${min}+ ${BGN[bg]} games (all rulesets); ${fmt(shown.length)} pass the other filters. Their average: ${(100*avg.w).toFixed(1)}% wins, ${avg.kb.toFixed(1)} killing blows, ${avg.hk.toFixed(1)} honorable kills and ${avg.d.toFixed(1)} deaths per game. Roles follow each player's talent tree where it has been read (${fmt(pool.filter(p=>p.r.tree).length)} of them), and class otherwise. Totals are lifetime, so they include any games played in lower brackets.`:(hi<BGMIN[bg]?`${BGN[bg]} opens at level ${BGMIN[bg]}, so there is nobody to list in this bracket. Pick a higher bracket.`:"No characters match. Try fewer minimum games.");
   const lists=RL.map(role=>({role,cands:shown.filter(p=>inRole(p,role)).sort((x,y)=>y.index[role.key]-x.index[role.key])}));
   $("t-roles").replaceChildren(...lists.map(({role,cands})=>{const box=document.createElement("div");box.className="role";const h=document.createElement("h3");h.textContent=role.name;
-    const sp=document.createElement("span");sp.textContent=`pick ${role.slots} · ${role.classes?role.classes.join(", "):"any class"} · ${cands.length} candidates`;h.append(sp);const tb=document.createElement("table"),hr=tb.insertRow();
-    ["#","Player","Class","Talents","Lvl","Ruleset","Index","W–L","Win %","KBs/game","HKs/game","Deaths/game","K/D",cap(obj)+"/game",cap(obj2)+"/game","Checked"].forEach((x,i)=>{const th=document.createElement("th");th.textContent=x;if(i>5||i===4)th.className="n";hr.append(th)});
+    const sp=document.createElement("span");sp.textContent=`${bg==="av"?"top":"pick"} ${role.slots} · ${role.classes?role.classes.join(", "):"any class"} · ${cands.length} candidates`;h.append(sp);const tb=document.createElement("table"),hr=tb.insertRow();
+    ["#","Player","Class","Talents","Lvl","Ruleset","Index","W–L","Win %","KBs/game","HKs/game","Deaths/game","K/D",...OBJ[bg].map(o=>cap(o)+"/game"),"Checked"].forEach((x,i)=>{const th=document.createElement("th");th.textContent=x;if(i>5||i===4)th.className="n";hr.append(th)});
     cands.slice(0,top).forEach((p,i)=>{const tr=tb.insertRow(),r=p.r,x=p.b;if(i<role.slots)tr.className="pick";td(tr,i+1,"dim");const nm=td(tr,"");nm.append(armory(r.name,r.slug));
       if(r.guild){const g=document.createElement("span");g.className="dim";g.textContent="  <"+r.guild+">";nm.append(g)}
       td(tr,r.cls);td(tr,r.spec||"not read","dim");td(tr,r.level,"n");td(tr,r.ruleset);td(tr,p.index[role.key].toFixed(1),"n idx");td(tr,x.w+"–"+(x.g-x.w),"n");td(tr,Math.round(100*x.w/x.g)+"%","n");
-      td(tr,(x.kb/x.g).toFixed(1),"n");td(tr,(x.hk/x.g).toFixed(1),"n");td(tr,(x.d/x.g).toFixed(1),"n");td(tr,x.d?(x.hk/x.d).toFixed(1):"–","n");td(tr,(x.o1/x.g).toFixed(2),"n");td(tr,(x.o2/x.g).toFixed(2),"n");td(tr,ago(r.ts)+" before","n dim")});
-    if(!cands.length){const c=tb.insertRow().insertCell();c.colSpan=16;c.className="dim";c.textContent="No candidates of these classes."}box.append(h,tb);return box}));
+      td(tr,(x.kb/x.g).toFixed(1),"n");td(tr,(x.hk/x.g).toFixed(1),"n");td(tr,(x.d/x.g).toFixed(1),"n");td(tr,x.d?(x.hk/x.d).toFixed(1):"–","n");OBJ[bg].forEach((_,k)=>td(tr,((x["o"+(k+1)]||0)/x.g).toFixed(2),"n"));td(tr,ago(r.ts)+" before","n dim")});
+    if(!cands.length){const c=tb.insertRow().insertCell();c.colSpan=14+OBJ[bg].length;c.className="dim";c.textContent="No candidates of these classes."}box.append(h,tb);return box}));
   const used=new Set(),parts=lists.map(({role,cands})=>{const names=[];for(const p of cands){if(names.length>=role.slots+alts)break;if(used.has(p.r.slug))continue;used.add(p.r.slug);names.push(p.r.name)}return`${role.short}: ${names.join(", ")||"-"}`});
-  const lines=chatLines(`${bg.toUpperCase()} ${faction} ${lv}${rs?" "+rs:""}`,parts),long=lines.some(l=>l.length>255);$("t-share").value=lines.join("\n");$("t-share").rows=Math.max(3,lines.length*2);
+  const lines=chatLines(`${bg.toUpperCase()} ${faction} ${lv}${rs?" "+rs:""}${bg==="av"?" standouts":""}`,parts),long=lines.some(l=>l.length>255);$("t-share").value=lines.join("\n");$("t-share").rows=Math.max(3,lines.length*2);
   $("t-share-len").textContent=lines.length===1?`${lines[0].length} characters. Fits in one in-game chat message (limit 255).`:`${lines.length} messages (${lines.map(l=>l.length).join(", ")} characters), one per line, each within the game's 255-character limit.`+(long?" One role alone is too long: lower the alternates.":"");$("t-share-len").className="note"+(long?" over":"");
   $("t-who-on").hidden=!rs;$("t-who-off").hidden=!!rs;
   if(rs){const cls=[...new Set(RL.flatMap(r=>r.classes||ALLC))],names=[...new Set(lists.flatMap(l=>l.cands.slice(0,top).map(p=>p.r.name)))];
@@ -217,7 +229,7 @@ function renderTeam(){const b=$("t-bracket").value;let[lo,hi]=b==="60"?[60,60]:b
     $("t-who").value=cls.map(c=>`/who ${lo}-${hi} c-"${c}"`).join("\n")+"\n\n"+names.map(n=>`/who n-"${n}"`).join("\n")}
   const how=$("t-how");how.replaceChildren();const p1=document.createElement("p");
   p1.textContent=`Each candidate gets a 0 to 100 score per role. Every ingredient is turned into a percentile among the ${fmt(pool.length)} ${faction} characters at these levels with enough games (100 = best of them), then blended with the role's weights. Before ranking, each rate is blended with ${SHRINK} games of average play, so a 9-1 record counts for less than 90-10.`;
-  const ul=document.createElement("ul");RL.forEach(r=>{const li=document.createElement("li");li.textContent=r.name+": "+Object.entries(r.weights).map(([k,w])=>w+"% "+(k==="obj1"?obj+" per game":k==="obj2"?obj2+" per game":WNAME[k])).join(", ");ul.append(li)});how.append(p1,ul);
+  const ul=document.createElement("ul");RL.forEach(r=>{const li=document.createElement("li");li.textContent=r.name+": "+Object.entries(r.weights).map(([k,w])=>w+"% "+(/^obj\d$/.test(k)?OBJ[bg][+k[3]-1]+" per game":WNAME[k])).join(", ");ul.append(li)});how.append(p1,ul);
   $("meta").textContent=`data built ${new Date(M.built*1000).toLocaleString()}`}
 
 // ---------- shell ----------
@@ -231,7 +243,7 @@ async function boot(){try{
       rank:a[ix.rank],hk:a[ix.hk],bgp:a[ix.bgp],bgw:a[ix.bgw],bghk:a[ix.bghk],bgkb:a[ix.bgkb],bgd:a[ix.bgd],gain:a[ix.gain],ts:a[ix.ts],ll:ix.ll==null?null:a[ix.ll],spec:ix.sp!=null&&a[ix.sp]>=0?d.specs[a[ix.sp]]:null,bg:{}};
     r.tree=r.spec?r.spec.split(" / ")[0].replace(/ \d+$/,""):null;
     r.win_pct=r.bgp?Math.round(100*r.bgw/r.bgp):null;r.kd=r.bghk!=null&&r.bgd?Math.round(100*r.bghk/r.bgd)/100:null;
-    for(const b in BGN)r.bg[b]={g:a[ix[b+"_g"]],w:a[ix[b+"_w"]],hk:a[ix[b+"_hk"]],kb:a[ix[b+"_kb"]],d:a[ix[b+"_d"]],o1:a[ix[b+"_o1"]],o2:a[ix[b+"_o2"]]};return r});
+    for(const b in BGN)r.bg[b]={g:a[ix[b+"_g"]],w:a[ix[b+"_w"]],hk:a[ix[b+"_hk"]],kb:a[ix[b+"_kb"]],d:a[ix[b+"_d"]],o1:a[ix[b+"_o1"]],o2:a[ix[b+"_o2"]],o3:ix[b+"_o3"]==null?0:a[ix[b+"_o3"]]};return r});
   if(!M.with_login)document.querySelectorAll(".login").forEach(e=>e.hidden=true);
   options("ruleset",d.rulesets,"All");options("g-ruleset",d.rulesets,"All");options("t-ruleset",d.rulesets,"All (cross-ruleset)");options("faction",d.factions,"All");options("g-faction",d.factions,"All");options("cls",d.classes,"All");
   $("brackets").append(...BR.map(([t],i)=>{const b=document.createElement("button");b.textContent=t;if(!i)b.className="on";b.onclick=()=>{bracket=i;[...$("brackets").children].forEach((x,j)=>x.classList.toggle("on",j===i));renderRank()};return b}));
