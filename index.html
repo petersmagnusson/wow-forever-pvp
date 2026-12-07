@@ -112,12 +112,17 @@ textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1p
 <div id="v-char" hidden><section id="char"><p><button id="c-back" type="button">← Back</button></p><div id="c-body"></div></section></div>
 <div id="v-about" hidden><section id="about">
   <div class="tiles" id="a-tiles"></div>
+  <h2>By the numbers</h2>
+  <p class="note">Worked out from the characters shown here (25 or more battlegrounds played). Totals are lifetime. Win rates are those of the characters shown, who win more often than occasional players, so the two factions' rates need not add up to 100%.</p>
+  <ul id="a-facts"></ul>
+  <div class="bgcards" id="a-tables"></div>
   <h2>What this is</h2>
   <p>Battleground players in World of Warcraft: Forever, ranked <em>within a level bracket</em> across the North American rulesets, so a level 19 is compared with other level 19s and not with level 60s.</p>
   <h2>Where the numbers come from</h2>
   <p>Every figure is read from Blizzard's official character data. Each row shows when it was read, in the "Checked" column. This page is a snapshot; the build date is at the top.</p>
   <h2>How the columns are worked out</h2>
   <dl>
+    <dt>How many are tracked</dt><dd id="a-tracked"></dd>
     <dt>Who is included</dt><dd>Only characters with at least 25 battlegrounds played. Every list, count, percentile and guild total on this site is over those characters and no others.</dd>
     <dt>HK</dt><dd>Lifetime honorable kills.</dd>
     <dt>BGs and Win %</dt><dd>Battlegrounds played, and the share won, across all battlegrounds.</dd>
@@ -365,6 +370,24 @@ async function showChar(slug){const r=BYSLUG.get(slug);if(view!=="char")backView
     box.append(table(["Slot","Item","Enchant","Most common item","Most common enchant"],X.gear.map(g=>[g.slot,g.item,g.enchant||"–",g.commonItem?`${g.commonItem} (${g.commonItemN} of ${g.peers})`:"",g.commonEnchant?`${g.commonEnchant} (${g.commonEnchantN})`:""]),5))}
   else box.append(el("p","Gear has not been read for this character yet.","note"))}
 function route(){const m=location.hash.match(/^#c\/(.+)$/);if(m)showChar(decodeURIComponent(m[1]));else if(view==="char")show(backView)}
+// A few shareable facts, worked out here from the loaded characters.
+function aboutStats(){const sum=(a,f)=>a.reduce((x,r)=>x+(f(r)||0),0),by=(f)=>{const m={};for(const r of D){const k=f(r);if(k)m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>b[1]-a[1])},pc=(a,b)=>b?Math.round(100*a/b)+"%":"–";
+  const link=r=>{const a=armory(r.name,r.slug);a.style.color="var(--acc)";return a},top=f=>D.reduce((a,r)=>(f(r)||0)>(f(a)||0)?r:a,D[0]),facts=$("a-facts");facts.replaceChildren();if(!D.length)return;
+  const fact=(...parts)=>{const li=el("li");li.append(...parts);facts.append(li)};
+  fact(`${fmt(sum(D,r=>r.hk))} honorable kills and ${fmt(sum(D,r=>r.bgp))} battleground appearances between them.`);
+  const parked=[19,29,39,49,59].map(l=>[l,D.filter(r=>r.level===l).length]);fact(`Parked at the top of a bracket: `+parked.map(([l,n])=>`${fmt(n)} at level ${l}`).join(", ")+`. At level 60: ${fmt(D.filter(r=>r.level===60).length)}.`);
+  const h=top(r=>r.hk),g=top(r=>r.bgp),w=D.filter(r=>r.bgp>=200).reduce((a,r)=>!a||r.bgw/r.bgp>a.bgw/a.bgp?r:a,null);
+  fact("Most honorable kills: ",link(h),` with ${fmt(h.hk)}. Most battlegrounds played: `,link(g),` with ${fmt(g.bgp)}.`);
+  if(w)fact("Best win rate among those with 200 or more battlegrounds: ",link(w),` at ${pc(w.bgw,w.bgp)} over ${fmt(w.bgp)} games.`);
+  const gs=by(r=>r.guild);if(gs.length)fact(`${fmt(gs.length)} guilds have at least one member here; the largest contingent is <${gs[0][0]}> with ${fmt(gs[0][1])}.`);
+  const tb=(title,heads,rows)=>{const c=el("div",null,"bgcard");c.append(el("h3",title));const t=el("table"),hr=t.insertRow();heads.forEach((x,i)=>{const th=el("th",x);if(i)th.className="n";th.style.cursor="default";hr.append(th)});
+    rows.forEach(x=>{const tr=t.insertRow();x.forEach((v,i)=>{const d=tr.insertCell();d.textContent=v;if(i)d.className="n"})});c.append(t);return c};
+  const fa=["Alliance","Horde"],F=f=>D.filter(r=>r.faction===f);
+  $("a-tables").replaceChildren(
+    tb("Factions",["",...fa],[["Characters",...fa.map(f=>fmt(F(f).length))],["Honorable kills",...fa.map(f=>fmt(sum(F(f),r=>r.hk)))],...Object.keys(BGN).map(b=>[BGN[b]+" win rate",...fa.map(f=>pc(sum(F(f),r=>r.bg[b].w),sum(F(f),r=>r.bg[b].g)))])]),
+    tb("Battlegrounds",["","Appearances","Players with 25+"],Object.keys(BGN).map(b=>[BGN[b],fmt(sum(D,r=>r.bg[b].g)),fmt(D.filter(r=>r.bg[b].g>=25).length)])),
+    tb("Classes",["","Characters","Share"],by(r=>r.cls).map(([c,n])=>[c,fmt(n),pc(n,D.length)])),
+    tb("Rulesets",["","Characters","Share"],by(r=>r.ruleset).map(([c,n])=>[c,fmt(n),pc(n,D.length)])))}
 async function boot(){try{
   M=await fetch("manifest.json",{cache:"no-store"}).then(r=>r.json());const d=await fetch(M.data).then(r=>r.json()),ix={};d.cols.forEach((c,i)=>ix[c]=i);
   G={members:d.guild_members,read:d.guild_read};
@@ -383,8 +406,9 @@ async function boot(){try{
   ["t-bracket","t-levels","t-faction","t-ruleset","t-bg","t-min","t-seen","t-top","t-alts"].forEach(id=>$(id).onchange=renderTeam);
   const copy=id=>()=>{$(id).select();navigator.clipboard&&navigator.clipboard.writeText($(id).value)};$("t-share-copy").onclick=copy("t-share");$("t-copy").onclick=copy("t-who");
   document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.view));
-  const tiles=[[M.characters,`characters with ${M.min_bgs||25}+ battlegrounds`],[M.guilds,"guilds"],[new Date(M.built*1000).toLocaleDateString(),"data built"],[new Date(M.oldest_reading*1000).toLocaleDateString(),"oldest reading shown"]];
+  const tiles=[[(M.tracked||{}).names||M.characters,"character names tracked in all"],[M.characters,`shown here: ${M.min_bgs||25}+ battlegrounds played`],[M.guilds,"guilds"],[new Date(M.built*1000).toLocaleDateString(),"data built"],[new Date(M.oldest_reading*1000).toLocaleDateString(),"oldest reading shown"]];
+  const T=M.tracked||{};$("a-tracked").textContent=T.names?`${fmt(T.names)} North American character names are tracked.`+(T.shown!=null?` At their last check: ${fmt(T.shown)} had ${M.min_bgs||25} or more battlegrounds played and are shown here; ${fmt(T.some||0)} had some but fewer and are rechecked regularly; ${fmt(T.none||0)} had none and are rechecked occasionally; ${fmt(T.unread||0)} have not been looked at yet.`:""):"Not counted in this build.";
   $("a-tiles").replaceChildren(...tiles.map(([n,l])=>{const t=document.createElement("div");t.className="tile";const b=document.createElement("b");b.textContent=typeof n==="number"?fmt(n):n;const s=document.createElement("span");s.textContent=l;t.append(b,s);return t}));
-  if(M.local)$("local").hidden=false;$("loading").hidden=true;show("rank");route()}catch(e){$("loading").textContent="Could not load the data: "+e}}
+  aboutStats();if(M.local)$("local").hidden=false;$("loading").hidden=true;show("rank");route()}catch(e){$("loading").textContent="Could not load the data: "+e}}
 boot();
 </script></body></html>
