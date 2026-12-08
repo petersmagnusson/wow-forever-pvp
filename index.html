@@ -457,6 +457,6 @@ async function boot(){try{
   const tiles=[[(M.tracked||{}).names||M.characters,"character names tracked in all"],[M.characters,`shown here: ${M.min_bgs||25}+ battlegrounds played`],[M.guilds,"guilds"],[new Date(M.built*1000).toLocaleDateString(),"data built"],[new Date(M.oldest_reading*1000).toLocaleDateString(),"oldest reading shown"]];
   const T=M.tracked||{};$("a-tracked").textContent=T.names?`${fmt(T.names)} North American character names are tracked.`+(T.shown!=null?` At their last check: ${fmt(T.shown)} had ${M.min_bgs||25} or more battlegrounds played and are shown here; ${fmt(T.some||0)} had some but fewer and are rechecked regularly; ${fmt(T.none||0)} had none and are rechecked occasionally; ${fmt(T.unread||0)} have not been looked at yet.`:""):"Not counted in this build.";
   $("a-tiles").replaceChildren(...tiles.map(([n,l])=>{const t=document.createElement("div");t.className="tile";const b=document.createElement("b");b.textContent=typeof n==="number"?fmt(n):n;const s=document.createElement("span");s.textContent=l;t.append(b,s);return t}));
-  aboutStats();if(M.local)$("local").hidden=false;$("loading").hidden=true;show("rank");route()}catch(e){$("loading").textContent="Could not load the data: "+e}}
+  aboutStats();if(M.local)$("local").hidden=false;$("loading").hidden=true;if(/^#c\//.test(location.hash))route();else show("rank")}catch(e){$("loading").textContent="Could not load the data: "+e}}
 boot();
 </script></body></html>
