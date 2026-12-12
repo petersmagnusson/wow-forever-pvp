@@ -34,6 +34,10 @@ textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1p
 #loading{padding:60px 24px;color:var(--dim)}
 #find-wrap{position:relative;margin-right:10px}#find{width:210px}#find-list{position:absolute;right:0;top:calc(100% + 4px);z-index:8;width:360px;max-width:92vw;background:#0f1115;border:1px solid #4a5160;border-radius:8px;box-shadow:0 8px 28px #000a;overflow:hidden}
 #find-list div{padding:7px 11px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;white-space:nowrap}#find-list div.on,#find-list div:hover{background:#262b35}#find-list span{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis}#find-list .none{cursor:default;color:var(--dim)}
+.medals{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.medal{display:flex;align-items:center;gap:9px;padding:6px 12px 6px 8px;border-radius:20px;border:1px solid var(--line);background:var(--panel);cursor:default}
+.medal i{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 11px system-ui;font-style:normal;color:#14161a}.medal b{font-weight:600}.medal span{color:var(--dim);font-size:12px}
+.m1 i{background:#e6b93f}.m2 i{background:#c3c9d3}.m3 i{background:#c98549}.m1{border-color:#8a6f22}
+#badges{max-width:1400px}#badges h3{font-size:14px;margin:0 0 6px}#badges td{white-space:normal}
 #char{max-width:1400px}#styles{max-width:1400px}#styles h3{font-size:14px;margin:0 0 6px}#styles .mini td,#styles .mini th{padding:6px 12px}#styles .mini td:not(.n){white-space:normal}.term{cursor:pointer!important}#char h3{font-size:14px;margin:16px 0 4px}#char li{margin:5px 0;line-height:1.5}.mini{width:auto;min-width:420px}.mini th{cursor:default}
 .doll{display:grid;grid-template-columns:minmax(0,260px) minmax(220px,320px) minmax(0,260px);justify-content:center;gap:10px 2px;margin:10px 0}
 .doll .pic{grid-column:2;grid-row:1;position:relative;min-height:440px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#262b35,transparent 70%);display:flex;align-items:center;justify-content:center}
@@ -55,7 +59,7 @@ textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1p
 .tnode i{position:absolute;right:-5px;bottom:-6px;font:600 10px system-ui;background:#0e1013;border-radius:3px;padding:0 3px;color:#6fcf7f}.tnode.full i{color:var(--acc)}.tnode.off i{display:none}
 @media(max-width:760px){.doll{grid-template-columns:1fr 1fr}.doll .pic{grid-column:1/3;grid-row:1;min-height:420px}.doll .col{grid-row:2}.doll .col.r{grid-column:2}.doll .hands{grid-column:1/3;grid-row:3}}
 </style></head><body>
-<header><div id="tabs"><div id="find-wrap"><input id="find" placeholder="Find a character…" autocomplete="off" spellcheck="false" aria-label="Find a character"><div id="find-list" hidden></div></div><button data-view="rank" class="on">Rankings</button><button data-view="guilds">Guilds</button><button data-view="team">Team design</button><button data-view="styles">Play styles</button><button data-view="about">About</button><a id="local" href="/local" hidden style="align-self:center;margin-left:8px;color:var(--acc)">Jobs and local tools</a></div>
+<header><div id="tabs"><div id="find-wrap"><input id="find" placeholder="Find a character…" autocomplete="off" spellcheck="false" aria-label="Find a character"><div id="find-list" hidden></div></div><button data-view="rank" class="on">Rankings</button><button data-view="guilds">Guilds</button><button data-view="team">Team design</button><button data-view="styles">Play styles</button><button data-view="badges">Badges</button><button data-view="about">About</button><a id="local" href="/local" hidden style="align-self:center;margin-left:8px;color:var(--acc)">Jobs and local tools</a></div>
 <h1 id="title">WoW Forever PvP, by level bracket</h1><div id="meta"></div></header>
 <div id="loading">Loading data…</div>
 
@@ -65,6 +69,7 @@ textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1p
   <label>Ruleset<select id="ruleset"></select></label>
   <label>Faction<select id="faction"></select></label>
   <label>Class<select id="cls"></select></label>
+  <label>Race<select id="race"></select></label>
   <label>Min games<select id="ming"><option value="0">25+</option><option>50</option><option>100</option><option>250</option></select></label>
   <label>Min deaths<select id="mind"><option value="0">Any</option><option>10</option><option>50</option><option>200</option></select></label>
   <label class="login">Logged in within<select id="seen"><option value="0">Any time</option><option value="24">24 hours</option><option value="72">3 days</option><option value="168">7 days</option><option value="336">14 days</option><option value="720">30 days</option></select></label>
@@ -111,6 +116,7 @@ textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1p
 </section>
 </div>
 
+<div id="v-badges" hidden><section id="badges"><div id="b-body"></div></section></div>
 <div id="v-styles" hidden><section id="styles"><div id="s-body"></div></section></div>
 <div id="v-char" hidden><section id="char"><p><button id="c-back" type="button">← Back</button></p><div id="c-body"></div></section></div>
 <div id="v-about" hidden><section id="about">
@@ -126,7 +132,7 @@ textarea{width:100%;max-width:820px;background:#0f1115;color:var(--fg);border:1p
   <h2>How the columns are worked out</h2>
   <dl>
     <dt>How many are tracked</dt><dd id="a-tracked"></dd>
-    <dt>Who is included</dt><dd>Only characters with at least 25 battlegrounds played. Every list, count, percentile and guild total on this site is over those characters and no others.</dd>
+    <dt>Who is included</dt><dd>North American characters only, both factions, all four rulesets. Only characters with at least 25 battlegrounds played. Every list, count, percentile and guild total on this site is over those characters and no others.</dd>
     <dt>HK</dt><dd>Lifetime honorable kills.</dd>
     <dt>BGs and Win %</dt><dd>Battlegrounds played, and the share won, across all battlegrounds.</dd>
     <dt>BG HK, KBs, Deaths, K/D</dt><dd>Honorable kills, killing blows and deaths inside battlegrounds; K/D is battleground honorable kills per battleground death.</dd>
@@ -186,14 +192,14 @@ function heads(el,cols,key,d,onsort){el.replaceChildren(...cols.map(([t,k,n])=>{
 function options(id,vals,all){$(id).replaceChildren(...(all?[new Option(all,"")]:[]),...vals.map(v=>new Option(v,v)))}
 
 // ---------- rankings ----------
-function cols(){return[["#",null],["Name","name"],["Lvl","level",1],["Class","cls"],["Faction","faction"],["Ruleset","ruleset"],["Guild","guild"],["Rank","rank",1],["BGs","bgp",1],["Win %","win_pct",1],["HK","hk",1],["BG HK","bghk",1],["KBs","bgkb",1],["Deaths","bgd",1],["K/D","kd",1],["HK gained","gain",1],...(M.with_login?[["Last login","ll",1]]:[]),["Checked","ts",1]]}
-function renderRank(){const[,lo,hi]=BR[bracket],rs=$("ruleset").value,f=$("faction").value,c=$("cls").value,md=+$("mind").value,mg=+$("ming").value,sn=M.with_login?+$("seen").value:0,cut=M.built-sn*3600,q=$("q").value.trim().toLowerCase();
-  let v=D.filter(r=>r.level>=lo&&r.level<=hi&&(!rs||r.ruleset===rs)&&(!f||r.faction===f)&&(!c||r.cls===c)&&(!md||r.bgd>=md)&&(!mg||r.bgp>=mg)&&(!sn||r.ll>=cut)&&(!q||r.lname.includes(q)||(r.guild||"").toLowerCase().includes(q)));
+function cols(){return[["#",null],["Name","name"],["Lvl","level",1],["Race","race"],["Class","cls"],["Faction","faction"],["Ruleset","ruleset"],["Guild","guild"],["Rank","rank",1],["BGs","bgp",1],["Win %","win_pct",1],["HK","hk",1],["BG HK","bghk",1],["KBs","bgkb",1],["Deaths","bgd",1],["K/D","kd",1],["HK gained","gain",1],...(M.with_login?[["Last login","ll",1]]:[]),["Checked","ts",1]]}
+function renderRank(){const[,lo,hi]=BR[bracket],rs=$("ruleset").value,f=$("faction").value,c=$("cls").value,ra=$("race").value,md=+$("mind").value,mg=+$("ming").value,sn=M.with_login?+$("seen").value:0,cut=M.built-sn*3600,q=$("q").value.trim().toLowerCase();
+  let v=D.filter(r=>r.level>=lo&&r.level<=hi&&(!rs||r.ruleset===rs)&&(!f||r.faction===f)&&(!c||r.cls===c)&&(!ra||r.race===ra)&&(!md||r.bgd>=md)&&(!mg||r.bgp>=mg)&&(!sn||r.ll>=cut)&&(!q||r.lname.includes(q)||(r.guild||"").toLowerCase().includes(q)));
   v.sort(cmp(sortKey,desc));
   heads($("head"),cols(),sortKey,desc,(k,n)=>{desc=k===sortKey?!desc:n;sortKey=k;renderRank()});
   const total=v.length;v=v.slice(0,500);
   $("body").replaceChildren(...v.map((r,i)=>{const tr=document.createElement("tr");
-    td(tr,i+1,"dim");td(tr,"").append(armory(r.name,r.slug));td(tr,r.level,"n");td(tr,r.cls);td(tr,r.faction,r.faction);td(tr,r.ruleset);td(tr,r.guild,"dim");
+    td(tr,i+1,"dim");td(tr,"").append(armory(r.name,r.slug));td(tr,r.level,"n");td(tr,r.race);td(tr,r.cls);td(tr,r.faction,r.faction);td(tr,r.ruleset);td(tr,r.guild,"dim");
     td(tr,r.rank?((RANKS[r.faction]||[])[r.rank-1]||"")+" ("+r.rank+")":"","n");td(tr,r.bgp||"","n");td(tr,r.win_pct==null?"":r.win_pct+"%","n");
     td(tr,fmt(r.hk),"n");td(tr,r.bghk==null?"":fmt(r.bghk),"n");td(tr,r.bgkb==null?"":fmt(r.bgkb),"n");td(tr,r.bgd==null?"":fmt(r.bgd),"n");td(tr,r.kd==null?"":r.kd.toFixed(2),"n");
     td(tr,r.gain==null?"–":"+"+fmt(r.gain),"n "+(r.gain?"gain":"dim"));if(M.with_login)td(tr,r.ll?ago(r.ll)+" before":"","n dim");
@@ -243,12 +249,12 @@ function renderTeam(){fitBrackets();const b=$("t-bracket").value;let[lo,hi]=b===
   const lists=RL.map(role=>({role,cands:shown.filter(p=>inRole(p,role)).sort((x,y)=>y.index[role.key]-x.index[role.key])}));
   $("t-roles").replaceChildren(...lists.map(({role,cands})=>{const box=document.createElement("div");box.className="role";const h=document.createElement("h3");h.textContent=role.name;
     const sp=document.createElement("span");sp.textContent=`${bg==="av"?"top":"pick"} ${role.slots} · ${role.classes?role.classes.join(", "):"any class"} · ${cands.length} candidates`;h.append(sp);const tb=document.createElement("table"),hr=tb.insertRow();
-    ["#","Player","Class","Talents","Style","Lvl","Ruleset","Index","W–L","Win %","KBs/game","HKs/game","Deaths/game","K/D",...OBJ[bg].map(o=>cap(o)+"/game"),"Checked"].forEach((x,i)=>{const th=document.createElement("th");th.textContent=x;if(i>6||i===5)th.className="n";if(x==="Style")th.title="How this player actually plays here, from their per-game record. Hover a style for what it means.";hr.append(th)});
+    ["#","Player","Race","Class","Talents","Style","Lvl","Ruleset","Index","W–L","Win %","KBs/game","HKs/game","Deaths/game","K/D",...OBJ[bg].map(o=>cap(o)+"/game"),"Checked"].forEach((x,i)=>{const th=document.createElement("th");th.textContent=x;if(i>7||i===6)th.className="n";if(x==="Style")th.title="How this player actually plays here, from their per-game record. Hover a style for what it means.";hr.append(th)});
     cands.slice(0,top).forEach((p,i)=>{const tr=tb.insertRow(),r=p.r,x=p.b;if(i<role.slots)tr.className="pick";td(tr,i+1,"dim");const nm=td(tr,"");nm.append(armory(r.name,r.slug));
       if(r.guild){const g=document.createElement("span");g.className="dim";g.textContent="  <"+r.guild+">";nm.append(g)}
-      td(tr,r.cls);td(tr,r.spec||"not read","dim");const st=playStyle(pool,p,bg),sc=td(tr,"");if(st){const sp=el("span",st.name+(st.near?" / "+st.near:""),"term");hint(sp,()=>[el("div",st.terms[st.name]),...(st.near?[el("div","Also close to: "+st.terms[st.near])]:[])]);sc.append(sp)}else{sc.textContent="–";sc.className="dim"}td(tr,r.level,"n");td(tr,r.ruleset);td(tr,p.index[role.key].toFixed(1),"n idx");td(tr,x.w+"–"+(x.g-x.w),"n");td(tr,Math.round(100*x.w/x.g)+"%","n");
+      td(tr,r.race);td(tr,r.cls);td(tr,r.spec||"not read","dim");const st=playStyle(pool,p,bg),sc=td(tr,"");if(st){const sp=el("span",st.name+(st.near?" / "+st.near:""),"term");hint(sp,()=>[el("div",st.terms[st.name]),...(st.near?[el("div","Also close to: "+st.terms[st.near])]:[])]);sc.append(sp)}else{sc.textContent="–";sc.className="dim"}td(tr,r.level,"n");td(tr,r.ruleset);td(tr,p.index[role.key].toFixed(1),"n idx");td(tr,x.w+"–"+(x.g-x.w),"n");td(tr,Math.round(100*x.w/x.g)+"%","n");
       td(tr,(x.kb/x.g).toFixed(1),"n");td(tr,(x.hk/x.g).toFixed(1),"n");td(tr,(x.d/x.g).toFixed(1),"n");td(tr,x.d?(x.hk/x.d).toFixed(1):"–","n");OBJ[bg].forEach((_,k)=>td(tr,((x["o"+(k+1)]||0)/x.g).toFixed(2),"n"));td(tr,ago(r.ts)+" before","n dim")});
-    if(!cands.length){const c=tb.insertRow().insertCell();c.colSpan=15+OBJ[bg].length;c.className="dim";c.textContent="No candidates of these classes."}box.append(h,tb);return box}));
+    if(!cands.length){const c=tb.insertRow().insertCell();c.colSpan=16+OBJ[bg].length;c.className="dim";c.textContent="No candidates of these classes."}box.append(h,tb);return box}));
   const used=new Set(),parts=lists.map(({role,cands})=>{const names=[];for(const p of cands){if(names.length>=role.slots+alts)break;if(used.has(p.r.slug))continue;used.add(p.r.slug);names.push(p.r.name)}return`${role.short}: ${names.join(", ")||"-"}`});
   const lines=chatLines(`${bg.toUpperCase()} ${faction} ${lv}${rs?" "+rs:""}${bg==="av"?" standouts":""}`,parts),long=lines.some(l=>l.length>255);$("t-share").value=lines.join("\n");$("t-share").rows=Math.max(3,lines.length*2);
   $("t-share-len").textContent=lines.length===1?`${lines[0].length} characters. Fits in one in-game chat message (limit 255).`:`${lines.length} messages (${lines.map(l=>l.length).join(", ")} characters), one per line, each within the game's 255-character limit.`+(long?" One role alone is too long: lower the alternates.":"");$("t-share-len").className="note"+(long?" over":"");
@@ -262,10 +268,11 @@ function renderTeam(){fitBrackets();const b=$("t-bracket").value;let[lo,hi]=b===
   $("meta").textContent=`data built ${new Date(M.built*1000).toLocaleString()}`}
 
 // ---------- shell ----------
-function show(v){view=v;if(v!=="char"&&location.hash.startsWith("#c/"))history.replaceState(null,"",location.pathname+location.search);const tip=$("tip");if(tip)tip.hidden=true;for(const k of["rank","guilds","team","styles","about","char"])$("v-"+k).hidden=k!==v;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
-  $("title").textContent={rank:"WoW Forever PvP, by level bracket",guilds:"Guild rankings",team:"Team design",styles:"Play styles",about:"About"}[v];
+function show(v){view=v;if(v!=="char"&&location.hash.startsWith("#c/"))history.replaceState(null,"",location.pathname+location.search);const tip=$("tip");if(tip)tip.hidden=true;for(const k of["rank","guilds","team","styles","badges","about","char"])$("v-"+k).hidden=k!==v;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
+  $("title").textContent={rank:"WoW Forever PvP, by level bracket",guilds:"Guild rankings",team:"Team design",styles:"Play styles",badges:"Badges",about:"About"}[v];
   if(v==="char"){$("meta").textContent="";return}
   if(v==="styles"){renderStyles();return}
+  if(v==="badges"){renderBadges();return}
   if(v==="rank")renderRank();else if(v==="guilds")renderGuilds();else if(v==="team")renderTeam();else $("meta").textContent=`data built ${new Date(M.built*1000).toLocaleString()}`}
 // ---------- character page: every conclusion on it is worked out here, in the browser, from raw data ----------
 const SLOTS=["Head","Neck","Shoulders","Back","Chest","Shirt","Tabard","Wrist","Hands","Waist","Legs","Feet","Ring 1","Ring 2","Trinket 1","Trinket 2","Main Hand","Off Hand","Ranged","Ammo"];
@@ -338,8 +345,9 @@ function compare(r,A,gf){const me=gf&&gf.chars[r.slug],X={gear:[],ranks:me&&me.t
   return X}
 async function showChar(slug){const r=BYSLUG.get(slug);if(view!=="char")backView=view;show("char");const box=$("c-body");box.replaceChildren();window.scrollTo(0,0);
   if(!r){$("title").textContent="Character";box.append(el("p","This character is not in the current data.","note"));return}
-  $("title").textContent=r.name;$("meta").textContent=`Level ${r.level} ${r.faction} ${r.cls} · ${r.ruleset}`+(r.guild?` · <${r.guild}>`:"")+(r.rank?` · ${(RANKS[r.faction]||[])[r.rank-1]||"Rank"} (${r.rank})`:"")+` · ${fmt(r.hk)} honorable kills · read ${ago(r.ts)} before this data was built`;
+  $("title").textContent=r.name;$("meta").textContent=`Level ${r.level} ${r.race||r.faction} ${r.cls} · ${r.faction} · ${r.ruleset}`+(r.guild?` · <${r.guild}>`:"")+(r.rank?` · ${(RANKS[r.faction]||[])[r.rank-1]||"Rank"} (${r.rank})`:"")+` · ${fmt(r.hk)} honorable kills · read ${ago(r.ts)} before this data was built`;
   const links=el("p",null,"note"),a=el("a","Official armory page ↗","arm");a.href="https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/"+encodeURIComponent(slug);a.target="_blank";a.rel="noopener";a.style.color="var(--acc)";links.append(a);box.append(links);
+  const mine=BADGE.chars[slug];if(mine&&mine.length){const row=el("div",null,"medals");mine.slice().sort((x,y)=>x[3]-y[3]||(x[0]<y[0]?1:-1)).forEach(b=>row.append(medal(...b)));box.append(row)}
   const A=analyse(r);if(!TREES)TREES=await once("trees.json")||{};const gf=await classFile(r);if(BYSLUG.get(slug)!==r||view!=="char"||$("title").textContent!==r.name)return;
   const X=compare(r,A,gf),notes=A.notes.concat(X.notes),names=Object.keys(A.terms),termRe=names.length?new RegExp("\\b("+names.join("|")+")\\b","g"):null;
   const noteEl=text=>{const li=el("li");if(!termRe){li.textContent=text;return li}let last=0;for(const m of text.matchAll(termRe)){li.append(text.slice(last,m.index));const sp=el("span",m[0],"term");hint(sp,()=>[el("div",A.terms[m[0]])]);li.append(sp);last=m.index+m[0].length}li.append(text.slice(last));return li};
@@ -392,6 +400,7 @@ function aboutStats(){const sum=(a,f)=>a.reduce((x,r)=>x+(f(r)||0),0),by=(f)=>{c
     tb("Factions",["",...fa],[["Characters",...fa.map(f=>fmt(F(f).length))],["Honorable kills",...fa.map(f=>fmt(sum(F(f),r=>r.hk)))],...Object.keys(BGN).map(b=>[BGN[b]+" win rate",...fa.map(f=>pc(sum(F(f),r=>r.bg[b].w),sum(F(f),r=>r.bg[b].g)))])]),
     tb("Battlegrounds",["","Appearances","Players with 25+"],Object.keys(BGN).map(b=>[BGN[b],fmt(sum(D,r=>r.bg[b].g)),fmt(D.filter(r=>r.bg[b].g>=25).length)])),
     tb("Classes",["","Characters","Share"],by(r=>r.cls).map(([c,n])=>[c,fmt(n),pc(n,D.length)])),
+    tb("Races",["","Characters","Share"],by(r=>r.race).map(([c,n])=>[c,fmt(n),pc(n,D.length)])),
     tb("Rulesets",["","Characters","Share"],by(r=>r.ruleset).map(([c,n])=>[c,fmt(n),pc(n,D.length)])))}
 // ---------- play styles tab: what the data says about how each battleground is played ----------
 let stylesBg="wsg";
@@ -424,6 +433,12 @@ function renderStyles(){const box=$("s-body");box.replaceChildren();const bgs=Ob
     B.forEach(b=>tb(b.name,classShare(b.people,g,10).filter(x=>x[1]>=25).slice(0,5).map(([k,s])=>`${k} ${s}%`).join(", ")||"no class above 25%"));c.append(t);cw.append(c)});
   const builds=(people,g)=>{const m={},sp={};for(const x of people){if(x.g!==g||!x.p.r.tree)continue;const k=x.p.r.tree+" "+x.p.r.cls;m[k]=(m[k]||0)+1;(sp[k]||(sp[k]={}))[x.p.r.spec]=(sp[k][x.p.r.spec]||0)+1}
     const n=Object.values(m).reduce((a,b)=>a+b,0);return n<8?"too few talents read":Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,c])=>{const top=Object.entries(sp[k]).sort((a,b)=>b[1]-a[1])[0];return`${k} ${pc(c,n)}%`+(top[1]>=3&&top[1]/c>=.3?` (often ${top[0]})`:"")}).join("; ")};
+  { // race within class: does a race lean toward a style more than its share of the class would suggest?
+    const grp={};for(const x of all){const r=x.p.r;if(!r.race)continue;const k=r.faction+" "+r.cls,g=grp[k]||(grp[k]={n:0,races:{},st:names.map(()=>({n:0,races:{}}))});g.n++;g.races[r.race]=(g.races[r.race]||0)+1;const s=g.st[x.g];s.n++;s.races[r.race]=(s.races[r.race]||0)+1}
+    const rows=[];for(const k of Object.keys(grp).sort()){const g=grp[k];if(g.n<40||Object.keys(g.races).length<2)continue;
+      for(const[race,n]of Object.entries(g.races).sort((a,b)=>b[1]-a[1])){if(n<10)continue;rows.push([k,race,fmt(n),pct(n,g.n),...g.st.map(s=>s.n>=15?pct(s.races[race]||0,s.n):"–")])}}
+    if(rows.length){box.append(el("h2","Race within class"),el("p","For each faction and class: a race's share of all players of that class here, then its share among those who play each style. A style column well above the first share means that race leans toward the style. A dash means fewer than 15 players.","note"),
+      table(["Class","Race","Players","Share of class",...names.map(n=>"Among "+n)],rows));const t=box.lastChild;[...t.rows].forEach(tr=>{if(tr.cells[1])tr.cells[1].className=""})}}
   const hi60=B.filter(b=>b.hi===60).flatMap(b=>b.people);
   box.append(el("h2","Talent builds behind each style"),el("p","Among players of the style whose talents have been read: the most common main tree and class, with the usual point split where one stands out. Level 60 is listed apart because many players there are specced for raids at the moment.","note"),
     table(["Style",...(low.length?["Below level 60"]:[]),...(hi60.length?["Level 60"]:[])],names.map((n,g)=>[n,...(low.length?[builds(low,g)]:[]),...(hi60.length?[builds(hi60,g)]:[])])));
@@ -441,7 +456,7 @@ function renderStyles(){const box=$("s-body");box.replaceChildren();const bgs=Ob
 // ---------- find a character: completes as you type, from the characters already loaded ----------
 function setupFind(){const inp=$("find"),list=$("find-list");let hits=[],at=0;
   const close=()=>{list.hidden=true;hits=[]},go=r=>{close();inp.value="";inp.blur();location.hash="#c/"+encodeURIComponent(r.slug)};
-  const draw=()=>{list.replaceChildren(...(hits.length?hits.map((r,i)=>{const d=el("div",null,i===at?"on":"");d.append(el("b",r.name),el("span",`${r.level} ${r.faction} ${r.cls}`+(r.guild?` · <${r.guild}>`:"")));d.onmousedown=e=>{e.preventDefault();go(r)};return d}):[el("div","No character with 25+ battlegrounds matches.","none")]));list.hidden=false};
+  const draw=()=>{list.replaceChildren(...(hits.length?hits.map((r,i)=>{const d=el("div",null,i===at?"on":"");d.append(el("b",r.name),el("span",`${r.level} ${r.race||r.faction} ${r.cls}`+(r.guild?` · <${r.guild}>`:"")));d.onmousedown=e=>{e.preventDefault();go(r)};return d}):[el("div","No character with 25+ battlegrounds matches.","none")]));list.hidden=false};
   inp.oninput=()=>{const q=inp.value.trim().toLowerCase();if(q.length<2){close();return}const a=[],b=[],c=[];
     for(const r of D){const n=r.lname;if(n.startsWith(q))a.push(r);else if(n.includes(" "+q))b.push(r);else if(n.includes(q))c.push(r)}
     const byHk=(x,y)=>y.hk-x.hk;hits=[...a.sort(byHk),...b.sort(byHk),...c.sort(byHk)].slice(0,10);at=0;draw()};
@@ -449,20 +464,35 @@ function setupFind(){const inp=$("find"),list=$("find-list");let hits=[],at=0;
     else if(e.key==="Enter"){if(hits[at])go(hits[at])}else if(e.key==="Escape"){close();inp.blur()}};
   inp.onblur=()=>setTimeout(close,120);inp.onfocus=()=>{if(inp.value.trim().length>=2)inp.oninput()};
   document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();inp.focus()}})}
+// ---------- badges: given out weekly by the collector and recorded; the page only shows them ----------
+let BADGE={names:{},weeks:[],census:[],chars:{}};
+const weekLabel=w=>new Date(w+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}),badgeValue=(k,v)=>k==="winrate"?Math.round(100*v)+"% wins":fmt(Math.round(v));
+function medal(week,bracket,key,place,value,games){const d=el("div",null,"medal m"+place);d.append(el("i",String(place)));const t=el("div");t.append(el("b",BADGE.names[key]||key),el("span",` · level ${bracket} · week to ${weekLabel(week)}`));d.append(t);
+  hint(d,()=>[el("b",`${["","Gold","Silver","Bronze"][place]}: ${BADGE.names[key]||key}`),el("div",`${badgeValue(key,value)} in ${fmt(games)} battlegrounds that week, among their faction at level ${bracket}.`),el("div","Counts only what was done during that week, in that bracket.","dim")]);return d}
+function renderBadges(){const box=$("b-body");box.replaceChildren();$("meta").textContent=`data built ${new Date(M.built*1000).toLocaleString()}`;
+  box.append(el("p",`Every Monday morning (New York time) every character here is read afresh. The three who did most since the previous Monday reading, in each level bracket and faction, get a badge: gold, silver, bronze. Only that week's play counts, and only while the character stayed in the bracket, so a badge won at level 19 was earned at level 19. It stays on the character's page for good. A badge needs at least ${BADGE.min_games||10} battlegrounds that week (in Warsong Gulch for the flag badges, Arathi Basin for bases).`,"note"));
+  if(!BADGE.weeks.length){box.append(el("p",BADGE.census.length?`The first reading was taken in the week of ${weekLabel(BADGE.census[0])}. The first badges are given out after the next Monday reading.`:"The first weekly reading has not been taken yet. Badges start one week after it.","note"));return}
+  const week=BADGE.weeks[0],rows={};for(const slug in BADGE.chars)for(const[w,br,key,place,value,games]of BADGE.chars[slug]){if(w!==week)continue;const r=BYSLUG.get(slug);if(!r)continue;((rows[br+"|"+r.faction]||(rows[br+"|"+r.faction]={}))[key]||(rows[br+"|"+r.faction][key]=[]))[place-1]={r,value,games}}
+  box.append(el("h2",`Week to ${weekLabel(week)}`));const cards=el("div",null,"bgcards");box.append(cards);
+  for(const br of["10-19","20-29","30-39","40-49","50-59","60"])for(const fa of["Alliance","Horde"]){const g=rows[br+"|"+fa];if(!g)continue;const c=el("div",null,"bgcard");const h=el("h3",`Level ${br} · `);h.append(el("span",fa,fa));c.append(h);const t=el("table");
+    for(const key in BADGE.names){if(!g[key])continue;const tr=t.insertRow(),a=tr.insertCell();a.textContent=BADGE.names[key];a.className="dim";const b=tr.insertCell();
+      g[key].forEach((x,i)=>{if(!x)return;const line=el("div");const m=el("span",(i+1)+". ");m.style.color=["#e6b93f","#c3c9d3","#c98549"][i];m.style.fontWeight=700;const lk=armory(x.r.name,x.r.slug);line.append(m,lk,el("span",`  ${badgeValue(key,x.value)}`,"dim"));b.append(line)})}
+    c.append(t);cards.append(c)}
+  if(BADGE.weeks.length>1)box.append(el("p","Earlier weeks: "+BADGE.weeks.slice(1).map(weekLabel).join(", ")+". Those badges are on each winner's page.","note"))}
 async function boot(){try{
   M=await fetch("manifest.json",{cache:"no-store"}).then(r=>r.json());const d=await fetch(M.data).then(r=>r.json()),ix={};d.cols.forEach((c,i)=>ix[c]=i);
   G={members:d.guild_members,read:d.guild_read};
-  D=d.rows.map(a=>{const r={slug:a[ix.slug],name:a[ix.name],lname:(a[ix.name]||"").toLowerCase(),level:a[ix.level],ruleset:d.rulesets[a[ix.rs]]||"",faction:d.factions[a[ix.fa]]||"",cls:d.classes[a[ix.cl]]||"",gi:a[ix.guild],guild:a[ix.guild]>=0?d.guilds[a[ix.guild]]:null,
+  D=d.rows.map(a=>{const r={slug:a[ix.slug],name:a[ix.name],lname:(a[ix.name]||"").toLowerCase(),level:a[ix.level],ruleset:d.rulesets[a[ix.rs]]||"",faction:d.factions[a[ix.fa]]||"",cls:d.classes[a[ix.cl]]||"",race:ix.ra!=null&&a[ix.ra]>=0?d.races[a[ix.ra]]:"",gi:a[ix.guild],guild:a[ix.guild]>=0?d.guilds[a[ix.guild]]:null,
       rank:a[ix.rank],hk:a[ix.hk],bgp:a[ix.bgp],bgw:a[ix.bgw],bghk:a[ix.bghk],bgkb:a[ix.bgkb],bgd:a[ix.bgd],gain:a[ix.gain],ts:a[ix.ts],ll:ix.ll==null?null:a[ix.ll],spec:ix.sp!=null&&a[ix.sp]>=0?d.specs[a[ix.sp]]:null,bg:{}};
     r.tree=r.spec?r.spec.split(" / ")[0].replace(/ \d+$/,""):null;
     r.win_pct=r.bgp?Math.round(100*r.bgw/r.bgp):null;r.kd=r.bghk!=null&&r.bgd?Math.round(100*r.bghk/r.bgd)/100:null;
     for(const b in BGN)r.bg[b]={g:a[ix[b+"_g"]],w:a[ix[b+"_w"]],hk:a[ix[b+"_hk"]],kb:a[ix[b+"_kb"]],d:a[ix[b+"_d"]],o1:a[ix[b+"_o1"]],o2:a[ix[b+"_o2"]],o3:ix[b+"_o3"]==null?0:a[ix[b+"_o3"]]};return r});
-  D.forEach(r=>BYSLUG.set(r.slug,r));STYLES=await once("styles.json")||{};$("c-back").onclick=()=>show(backView);window.onhashchange=route;document.addEventListener("click",e=>{if(e.target.classList&&e.target.classList.contains("term")){const b=Object.keys(STYLES).find(k=>Object.values(STYLES[k].names).includes(e.target.textContent.split(" / ")[0]));if(view==="team")stylesBg=$("t-bg").value;else if(b)stylesBg=b;show("styles");window.scrollTo(0,0)}});
+  D.forEach(r=>BYSLUG.set(r.slug,r));STYLES=await once("styles.json")||{};BADGE=await once("badges.json")||BADGE;$("c-back").onclick=()=>show(backView);window.onhashchange=route;document.addEventListener("click",e=>{if(e.target.classList&&e.target.classList.contains("term")){const b=Object.keys(STYLES).find(k=>Object.values(STYLES[k].names).includes(e.target.textContent.split(" / ")[0]));if(view==="team")stylesBg=$("t-bg").value;else if(b)stylesBg=b;show("styles");window.scrollTo(0,0)}});
   if(!M.with_login)document.querySelectorAll(".login").forEach(e=>e.hidden=true);
-  options("ruleset",d.rulesets,"All");options("g-ruleset",d.rulesets,"All");options("t-ruleset",d.rulesets,"All (cross-ruleset)");options("faction",d.factions,"All");options("g-faction",d.factions,"All");options("cls",d.classes,"All");
+  options("ruleset",d.rulesets,"All");options("g-ruleset",d.rulesets,"All");options("t-ruleset",d.rulesets,"All (cross-ruleset)");options("faction",d.factions,"All");options("g-faction",d.factions,"All");options("cls",d.classes,"All");options("race",d.races||[],"All");
   $("brackets").append(...BR.map(([t],i)=>{const b=document.createElement("button");b.textContent=t;if(!i)b.className="on";b.onclick=()=>{bracket=i;[...$("brackets").children].forEach((x,j)=>x.classList.toggle("on",j===i));renderRank()};return b}));
-  ["ruleset","faction","cls","mind","ming","seen"].forEach(id=>$(id).onchange=renderRank);$("q").oninput=renderRank;
-  $("clear").onclick=()=>{["ruleset","faction","cls","q"].forEach(id=>$(id).value="");["mind","ming","seen"].forEach(id=>$(id).value="0");bracket=0;[...$("brackets").children].forEach((x,j)=>x.classList.toggle("on",!j));renderRank()};
+  ["ruleset","faction","cls","race","mind","ming","seen"].forEach(id=>$(id).onchange=renderRank);$("q").oninput=renderRank;
+  $("clear").onclick=()=>{["ruleset","faction","cls","race","q"].forEach(id=>$(id).value="");["mind","ming","seen"].forEach(id=>$(id).value="0");bracket=0;[...$("brackets").children].forEach((x,j)=>x.classList.toggle("on",!j));renderRank()};
   ["g-bracket","g-ruleset","g-faction","g-min"].forEach(id=>$(id).onchange=renderGuilds);$("g-q").oninput=renderGuilds;
   ["t-bracket","t-levels","t-faction","t-ruleset","t-bg","t-min","t-seen","t-top","t-alts"].forEach(id=>$(id).onchange=renderTeam);
   const copy=id=>()=>{$(id).select();navigator.clipboard&&navigator.clipboard.writeText($(id).value)};$("t-share-copy").onclick=copy("t-share");$("t-copy").onclick=copy("t-who");
